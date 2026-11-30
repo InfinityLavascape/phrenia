@@ -29,7 +29,7 @@
 
 - Node.js + TypeScript with Hono. Zod schemas live in a shared package, and Hono's typed client gives end-to-end types without code generation.
 - PostgreSQL through Drizzle ORM (SQL-first, readable migrations).
-- Auth: Better Auth, decided. It has an official Hono example, a Drizzle and Postgres adapter, Google sign-in and built-in rate limiting. Its organization plugin (teams, roles, invitations) may also cover workspaces and invites. Confirm in the spike that its roles can be set to owner, editor and viewer; if not, keep workspaces in our own tables.
+- Auth: Better Auth, decided. It has an official Hono example, a Drizzle and Postgres adapter, Google sign-in and built-in rate limiting. Decided in step 1: Better Auth handles accounts, sessions and Google sign-in only. Workspaces, members and projects are our own tables, because project access and the owner, editor and viewer rules are specific to Phrenia.
 - Background jobs: pg-boss (a queue stored in Postgres, no Redis). Workers run inside the API process at first.
 - Realtime: polling with ETags first. Server-Sent Events later only if polling proves too slow.
 - Style: a modular monolith with modules identity, workspace, planning, execution, integrations, ai and audit.
@@ -116,7 +116,7 @@ phrenia/
 - Both changed different fields: combine field by field.
 - Both changed the same field to different values: a field conflict.
 - One side removed the task from the plan and the other edited it: an edit-versus-delete conflict.
-- MVP simplification: dependencies and the subtask list are each treated as one field.
+- Decided in step 2: dependencies merge as sets (additions and removals from both sides are kept, and an empty set equals a missing one); the subtask list stays one field for now.
 - A merge always creates a merge commit with parents \[target head, source head\], even when it could fast-forward, because the spec records who merged.
 - Nothing is written until every conflict is resolved. The write is one transaction. If the target head moved meanwhile, recompute the merge.
 
@@ -216,14 +216,13 @@ REST under `/api/v1`, JSON, session cookie authentication.
 
 **AI provider decision**
 
-- There is no AI budget, so the AI runs on free tiers only. The paid-tier plan is dropped.
-- What the free tiers mean: Google's free Gemini API tier is meant for testing, with lower limits, and content sent on it is used to improve Google products. NVIDIA's free API (build.nvidia.com) runs under API Trial Terms: NVIDIA staff describe trial use as prototyping, research, development, testing and learning, and say production use needs a paid license. A forum post quoting the terms says prompts may be used to improve NVIDIA products, so confirm that in the terms. Reports put NVIDIA's default limit at about 40 requests per minute.
-- Fit: Google's free tier suits a small pilot better. NVIDIA's trial terms fit a deployed app poorly, so use NVIDIA's free API for development with synthetic data only.
-- Keep the privacy promise through explicit opt-in. AI is off by default. Turning it on shows who processes the data, that the free tier may use prompts to improve its products, and exactly which fields are sent. The per-feature toggles for what AI can see stay. Without consent nothing leaves the app.
-- Send the minimum: task titles, deadlines and estimates only, with no names or emails, no Canvas grades, no document text and no source code unless the user turns more on.
-- Free means limits: per-user and per-team daily caps, caching of repeated requests, retry with backoff on 429, and a clear message when the quota runs out while the rest of the app keeps working.
-- Other zero-cost routes if a free tier goes away (not yet researched): each user brings their own free API key, or runs a small model on their own machine.
-- Build one adapter for OpenAI-compatible endpoints (NVIDIA's API is of this type) and one small adapter for the Gemini API.
+- There is no AI budget, so AI runs on free options only: a local model on the user's own computer first, then free cloud tiers with opt-in. The order is local if detected, then a free cloud tier if the user opted in, then off.
+- **Local model (preferred when available):** Ollama runs Gemma 4 (tags gemma4:e2b, gemma4:e4b, gemma4:26b) or Qwen 3.5 (for example qwen3.5:0.8b and qwen3.5:4b). Data never leaves the user's computer, and there are no quotas and no provider terms. The costs: the user must install Ollama and have enough memory; small models write weaker plans and JSON, so output is always validated and retried once; and the browser must be allowed to reach Ollama (one-time OLLAMA\_ORIGINS setting on Windows). Whether this works in Firefox is checked in step 0 QA. Confirm every model tag with an actual download, because Ollama's library changes quickly.
+- **Setup and model management:** Ollama is the installer and model manager. Phrenia adds a setup panel instead of its own installer: detect Ollama, show the one-time command, pick Light, Standard or Strong (or type any model tag), download with progress, list and remove. LM Studio and similar tools work through the OpenAI-compatible provider.
+- **Where it runs:** the server checks permissions and builds the smallest allowed input, the browser calls the local model, and the server records the result and the user's decision. The prompt, permission gate and validation are shared code in the ai-core package.
+- **Free cloud tiers (fallback):** Google's free Gemini tier is meant for testing and uses content to improve Google products. NVIDIA's free API runs under trial terms (prototyping and testing; production needs a paid license). Use Google's free tier for the pilot only with explicit opt-in, and NVIDIA's free API for development with synthetic data only.
+- **Privacy through opt-in:** AI is off by default. Turning it on shows who processes the data and exactly which fields are sent; with a local model, nothing leaves the computer. Send the minimum: task titles, deadlines and estimates unless the user allows more.
+- **Limits:** daily caps, caching of repeated requests, retry with backoff on 429, and a clear message when a quota runs out while the rest of the app keeps working.
 
 ## 10. Security and privacy
 
@@ -251,35 +250,35 @@ REST under `/api/v1`, JSON, session cookie authentication.
 
 ## 13. Build order
 
-Capacity: five people sharing about one hour a day, so 5 team-hours a week. If all five work during that hour it is up to 25 person-hours a week; if 5 person-hours is the total, everything below takes five times longer. Sizes are rough guesses for a moderately experienced team and can be off by half or more: S is about 10 person-hours, M about 25, L about 50.
+**Working model:** GitHub Copilot is the builder: it writes the code, tests and documentation from this spec and the mockup. The QA owner runs every delivery against its checklist and reports pass or fail. Claude owns the mockup, this spec and the development journal, and reviews work against them on request. The full rules are in docs/WORKFLOW.md in the repository. The five-person team is the audience for the product, not a build constraint.
 
-The cut-line product below is about 200 person-hours: roughly 8 to 9 weeks if five people work in parallel, or about 40 weeks at 5 person-hours a week.
+**How each step is delivered and checked:** Copilot works on a branch per step and opens a pull request whose report lists what was done, the real test results, any difference from this spec or the mockup, questions, and where to continue. The automated checks must be green. QA runs it on Windows in Firefox against the numbered checklist and reports pass or fail with notes or screenshots. Copilot fixes, QA rechecks, and Claude adds a journal entry. A step is done only when the automated tests pass, the QA checklist passes and the journal entry exists. Copilot cannot create accounts or API keys or deploy to Render, Neon or Cloudflare; those are for the QA owner. Claude cannot see the repository, so a review request needs a zip, or a diff plus the report. A screen or state that is not in the mockup is not built until Claude has drawn it.
 
-Suggested ownership so people can work in parallel:
+**What the QA machine needs (Windows, Firefox):**
 
-- Engine and merge: one person (steps 2 and 3).
-- Database, auth and API: one person (steps 1 and 5).
-- Web shell, timeline and quick-add: one person.
-- Kanban, task detail, Pomodoro and evidence: one person (step 4).
-- Integrations and AI: one person (steps 6 and 7), starting after step 3.
+- Node.js (current LTS) and pnpm.
+- Git, and a GitHub repository to keep the zips in.
+- Firefox for manual checks, plus Chrome or Edge as a second browser for end-to-end runs.
+- A local database: Claude will first try an in-process Postgres (PGlite) so nothing needs installing, to be confirmed in step 0. The fallback is Docker Desktop or a local Postgres.
+- Accounts to create when asked: a Google Cloud project (OAuth client in testing mode), a free Google AI Studio key, a free NVIDIA build key, a WakaTime account, and Canvas access if the school allows it.
+- Later, for deployment: free accounts on a static host, Render and Neon.
 
-0. **Spike (S to M):** engine prototype on JSON fixtures, a clickable timeline, proof of Canvas access on a real instance, proofs for WakaTime and Picker, pick the auth library, choose the AI path.
-1. **Foundation (M):** monorepo, CI, auth, workspaces, projects, members, schema and migrations, tokens, nav shell.
-2. **Planning core (L):** tasks, plan versions, commits, branches, timeline lanes, quick-add.
-3. **Merge (L):** compare, conflicts, merge commit, commit graph, scheduling warnings.
-4. **Execution (M):** Kanban, task detail, subtasks, server-side Pomodoro, evidence, activity.
-5. **Collaboration (S to M):** invites, roles, optimistic concurrency, audit.
-6. **Integrations (L):** the Integrations screen with Canvas first, then Docs and WakaTime, Calendar last.
-7. **AI (M):** provider interface, estimate, priority, conflict explanation, draft branch, suggestion log.
-8. **Agile (S to M):** backlog to sprint, burndown, retrospective.
-9. **Settings, export, hardening, pilot (M).**
+0. **Spike.** Claude scaffolds the repository, confirms the toolchain works (Hono, Drizzle with PGlite, Better Auth and its organization plugin) and prototypes the merge engine on JSON fixtures. QA creates the OAuth, AI, WakaTime and Canvas credentials it can and reports which are unavailable. Check: install and test commands run cleanly on Windows.
+1. **Foundation.** Monorepo, tests in CI, Google sign-in, workspaces and projects, schema and migrations, design tokens, nav shell. Check: sign in, create a project, move through every tab in Firefox, and reach the nav with the keyboard alone.
+2. **Planning engine.** Diff, three-way merge, conflicts and scheduling warnings, with property tests. Check: read the scenario list, run the test command, and verify three merge scenarios by hand.
+3. **Planning API and timeline.** Tasks, plan versions, commits, branches, timeline lanes, quick-add. Check: make a branch, change a task on it, confirm main is unchanged, reload and confirm it persisted.
+4. **Merge screen.** Compare, conflict choices, merge commit, commit graph. Check: same field on both sides, delete versus edit, and a clean merge; nothing applies until every conflict is resolved.
+5. **Execution.** Kanban, task detail, subtasks, server-side Pomodoro, evidence, activity. Check: finish a task, open an old commit and confirm status and evidence are untouched; close the tab mid-session and confirm the timer recovers.
+6. **Collaboration.** Members, invites, roles, optimistic concurrency, audit log. Check with two browser profiles: a viewer cannot edit, and two people editing one task get a clear conflict message.
+7. **Integrations.** The single Integrations screen with Canvas first, then Google Docs and WakaTime. Check with real accounts: repeated syncs create no duplicates, revoking works, the reconnect state shows.
+8. **Settings, privacy and AI.** The settings screen, opt-in AI with provider disclosure, estimate, priority, conflict explanation, draft branch, daily caps. Check: with AI off nothing is sent; accept, modify and reject all work; hitting the free limit shows a clear message.
+9. **Agile, hardening and pilot.** Backlog to sprint, burndown, retrospective, an accessibility and end-to-end pass in Firefox, deployment on free hosts, and a pilot with real tasks. Check: the spec's final scenario list.
 
-**Cut line if time is short:** steps 1 to 5 plus Canvas and Pomodoro make a usable product. AI and Agile come last, as the spec says.
+**Cut line if time is short:** steps 0 to 5 plus the Canvas import from step 7 make a usable product for one person; add step 6 for a team. AI, Agile and the Docs and WakaTime connectors come last, as the spec says.
 
 ## 14. Decisions
 
-- **Decided:** a team of five sharing about one hour a day; Better Auth for sign-in; sprint membership is project-level and a branch cannot change it implicitly; no under-18 policy; AI on free tiers only (no budget): Google's free Gemini tier for the pilot with explicit opt-in and AI off by default, NVIDIA's free API for development with synthetic data only.
-- **Open:** the capacity reading (up to 25 person-hours a week, or 5 in total). It only matters when choosing the build order, not for design or spec work.
-- **Open:** merge granularity for subtasks and dependencies, whole field or set.
+- **Decided:** GitHub Copilot builds, Claude owns the mockup, spec and journal, and the product owner is QA lead and tests every delivery; Better Auth for sign-in; sprint membership is project-level and a branch cannot change it implicitly; no under-18 policy; AI on free tiers only (no budget): Google's free Gemini tier for the pilot with explicit opt-in and AI off by default, NVIDIA's free API for development with synthetic data only.
+- **Decided in step 2: dependencies merge as sets; the subtask list stays one field until a later step**.
 - **Open:** hosting after the pilot.
 - **Open:** Git commit evidence was dropped in the amendment; confirm it stays out.

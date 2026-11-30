@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Members and permissions</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;min-height:24px;padding:2px 10px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}
+.dim{color:#6a6a78}.sec{color:#6a6a78;margin:28px 0 10px}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:14px 18px}
+.ok{color:#2d7a4d}.bad{color:#a8501c}
+.st{display:flex;gap:6px;flex-wrap:wrap}
+.st button[aria-pressed=true]{background:#1b1b24;color:#fff}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #e6e6ee}
+.chip{display:inline-block;font-size:12px;padding:0 7px;border-radius:4px;background:#eef0fa;color:#3a3a48}
+.inp{box-sizing:border-box;font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24}
+.rl{font-size:13px;line-height:1.9;padding:2px 0 12px}
+.rl b{font-weight:500}
+</style></helmet>
+<div class="ph" style="min-height:1000px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab" href="#">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab on" href="#" aria-current="page">members</a><a class="tab" href="#">settings</a><button type="button" aria-label="help">?</button></div>
+
+<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:56px;margin-top:30px;align-items:start">
+<div>
+<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><span class="dim">members</span><span style="font-size:12px" class="dim">group project workspace · 4 people · built for 3 to 5</span></div>
+
+<div class="box" style="margin-top:14px">
+<label for="inv" class="dim" style="font-size:12px">invite someone</label>
+<div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;align-items:center">
+<input id="inv" class="inp" type="text" placeholder="email address" style="flex:1;min-width:200px">
+<div class="st" role="group" aria-label="Role for the invite"><button type="button" aria-pressed="true">editor</button><button type="button" aria-pressed="false">viewer</button></div>
+<button type="button">send invite</button></div>
+</div>
+
+<div style="margin-top:8px">
+<div class="mem"><div><span style="font-weight:500">you</span> <span class="dim">· owner</span><div class="dim" style="font-size:12px">all projects · active today</div></div><span class="chip">owner</span><button type="button">transfer ownership</button></div>
+<div class="mem"><div><span style="font-weight:500">linh</span><div class="dim" style="font-size:12px">term project · active today</div></div><div class="st" role="group" aria-label="Role for linh"><button type="button" aria-pressed="true">editor</button><button type="button" aria-pressed="false">viewer</button></div><button type="button">remove</button></div>
+<div class="mem"><div><span style="font-weight:500">minh</span><div class="dim" style="font-size:12px">term project · active today</div></div><div class="st" role="group" aria-label="Role for minh"><button type="button" aria-pressed="true">editor</button><button type="button" aria-pressed="false">viewer</button></div><button type="button">remove</button></div>
+<div class="mem"><div><span style="font-weight:500">ms hoa</span> <span class="dim">· teacher</span><div class="dim" style="font-size:12px">term project · active 20 nov</div></div><div class="st" role="group" aria-label="Role for ms hoa"><button type="button" aria-pressed="false">editor</button><button type="button" aria-pressed="true">viewer</button></div><button type="button">remove</button></div>
+</div>
+
+<div class="sec">pending invites</div>
+<div class="mem" style="padding-top:4px"><div>huy <span class="dim">· invited 24 nov as editor</span></div><span class="bad" style="font-size:12px">waiting</span><span style="display:flex;gap:6px"><button type="button">resend</button><button type="button">cancel</button></span></div>
+
+<div class="sec">project access</div>
+<div class="box" style="font-size:13px;line-height:2.1">
+<div style="display:flex;gap:12px"><span style="flex:1">term project</span><span class="dim">4 people</span></div>
+<div style="display:flex;gap:12px"><span style="flex:1">essay series</span><span class="dim">you, linh</span></div>
+<div style="margin-top:8px"><button type="button">change who can open a project</button></div>
+</div>
+</div>
+
+<div>
+<div class="dim" style="margin-bottom:12px">what each role can do</div>
+<div class="box">
+<div class="rl"><b>owner</b><br>everything an editor can do<br>invite and remove people, change roles<br>create, archive and share projects<br>transfer ownership</div>
+<div class="rl" style="border-top:1px solid #e6e6ee;padding-top:12px"><b>editor</b><br>create and edit tasks, subtasks and plans<br>make branches and merge them<br>change status, log pomodoros, add evidence</div>
+<div class="rl" style="border-top:1px solid #e6e6ee;padding-top:12px;padding-bottom:0"><b>viewer</b><br>see the timeline, board, sprints and activity<br><span class="dim">cannot change anything</span></div>
+</div>
+
+<div class="sec">branches and merges</div>
+<div class="box" style="font-size:13px;line-height:1.8">any editor can make a branch. nobody has to approve a merge, but every merge records who did it and shows up in activity.</div>
+
+<div class="sec">what stays private</div>
+<div class="box" style="font-size:13px;line-height:1.8">each person connects their own accounts. teammates never see your connection tokens. ai suggestions only use data everyone on the project can already see.</div>
+
+<div class="sec">recent changes</div>
+<div style="font-size:12px;line-height:2">
+<div>you made minh an editor <span class="dim">· 25 nov</span></div>
+<div>you invited huy as editor <span class="dim">· 24 nov</span></div>
+<div>you invited ms hoa as viewer <span class="dim">· 20 nov</span></div>
+</div>
+</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

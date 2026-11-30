@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Integrations</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;min-height:24px;padding:2px 10px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}
+.dim{color:#6a6a78}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff}
+.ok{color:#2d7a4d}.bad{color:#a8501c}.lit{color:#1f6f9b}.esl{color:#a8501c}.geo{color:#6a4aa5}
+.chk{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1px solid #c9c9d6;border-radius:5px;background:#fff;margin:0;flex:none}
+.chk:checked{background:#1b1b24;box-shadow:inset 0 0 0 3px #fff}
+.chip{display:inline-block;font-size:12px;padding:0 7px;border-radius:4px;background:#eef0fa;color:#3a3a48;margin-right:8px}
+.hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid #e6e6ee}
+.bd{padding:6px 20px 16px;font-size:13px}
+.ln{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #e6e6ee}
+.lb{color:#6a6a78;font-size:12px;margin:14px 0 2px}
+.st{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.st button[aria-pressed=true]{background:#1b1b24;color:#fff}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid #e6e6ee;font-size:13px}
+</style></helmet>
+<div class="ph" style="min-height:1260px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab" href="#">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab on" href="#" aria-current="page">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a><button type="button" aria-label="help">?</button></div>
+
+<div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;margin-top:30px;align-items:start">
+
+<div>
+<div class="dim" style="margin-bottom:12px">connections</div>
+
+<div class="box">
+<div class="hd"><span style="font-weight:500">canvas</span><span class="bad">needs reauthorization</span><span class="dim" style="font-size:12px">last sync 26 nov 08:12</span><span style="flex:1"></span><button type="button">reconnect</button><button type="button">disconnect</button></div>
+<div class="bd">
+<div class="lb">courses to sync</div>
+<div class="ln"><input class="chk" type="checkbox" checked="" aria-label="literature 10"><span style="flex:1">literature 10</span><span class="dim">4 assignments</span></div>
+<div class="ln"><input class="chk" type="checkbox" checked="" aria-label="geography 9"><span style="flex:1">geography 9</span><span class="dim">5 assignments</span></div>
+<div class="ln"><input class="chk" type="checkbox" checked="" aria-label="calculus"><span style="flex:1">calculus</span><span class="dim">3 assignments</span></div>
+<div class="ln"><input class="chk" type="checkbox" aria-label="history 8"><span style="flex:1" class="dim">history 8</span><span class="dim">ended</span></div>
+<div class="lb">when canvas changes a deadline you edited</div>
+<div class="st" role="group" aria-label="Deadline change rule"><button type="button" aria-pressed="true">ask me</button><button type="button" aria-pressed="false">keep mine</button><button type="button" aria-pressed="false">use canvas</button></div>
+<div class="dim" style="font-size:12px;margin-top:10px;line-height:1.7">imports assignments and quizzes only. never edits canvas, never reads submissions. grades and weights stay off until you allow them for ai.</div>
+</div></div>
+
+<div class="box" style="margin-top:16px">
+<div class="hd"><span style="font-weight:500">google docs</span><span class="ok">connected</span><span class="dim" style="font-size:12px">monitoring 3 documents</span><span style="flex:1"></span><button type="button">disconnect</button></div>
+<div class="bd">
+<div class="lb">watched documents</div>
+<div class="ln"><span style="flex:1">lit worksheet</span><span class="dim">→</span><span class="lit">lit worksheet</span><button type="button">unlink</button></div>
+<div class="ln"><span style="flex:1">essay notes</span><span class="dim">→</span><span class="lit">lit essay draft</span><button type="button">unlink</button></div>
+<div class="ln"><span style="flex:1">thesis outline</span><span class="dim">→</span><span class="geo">geo exam thesis</span><button type="button">unlink</button></div>
+<div style="margin-top:10px"><button type="button">watch another document</button></div>
+<label style="display:flex;gap:10px;align-items:center;margin-top:14px"><input class="chk" type="checkbox" checked="">count document activity as evidence</label>
+<div class="dim" style="font-size:12px;margin-top:10px;line-height:1.7">reads title, link and last edited time. never the text of the document.</div>
+</div></div>
+
+<div class="box" style="margin-top:16px">
+<div class="hd"><span style="font-weight:500">wakatime</span><span class="ok">connected</span><span class="dim" style="font-size:12px">last sync today 07:12</span><span style="flex:1"></span><button type="button">disconnect</button></div>
+<div class="bd">
+<div class="lb">coding projects</div>
+<div class="ln"><span style="flex:1">geo-thesis</span><span class="dim">→</span><span class="geo">geo exam thesis</span><button type="button">change</button></div>
+<div class="ln"><span style="flex:1">calc-notebook</span><span class="dim">→</span><span class="dim">not mapped</span><button type="button">map to task</button></div>
+<div class="lb">what phrenia receives</div>
+<div class="st" role="group" aria-label="Share level"><button type="button" aria-pressed="true">time per project</button><button type="button" aria-pressed="false">+ languages</button><button type="button" aria-pressed="false">+ file names</button></div>
+<label style="display:flex;gap:10px;align-items:center;margin-top:14px"><input class="chk" type="checkbox" checked="">count coding time as evidence</label>
+<div class="dim" style="font-size:12px;margin-top:10px;line-height:1.7">coding time shows activity. it never marks a task done and never changes progress.</div>
+</div></div>
+
+<div class="box" style="margin-top:16px">
+<div class="hd"><span style="font-weight:500">google calendar</span><span class="dim">off</span><span class="dim" style="font-size:12px">optional</span><span style="flex:1"></span><button type="button">connect</button></div>
+<div class="bd"><div class="dim" style="font-size:12px;line-height:1.7;margin-top:10px">read-only. only busy and free times, used to warn about clashes. event titles are never imported.</div></div></div>
+</div>
+
+<div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="dim">evidence from connections</span><span style="flex:1"></span><button type="button">all</button><button type="button">docs</button><button type="button">wakatime</button></div>
+<div class="dim" style="font-size:12px;margin-top:8px">last 7 days: 3h 10m coding · 5 document edits</div>
+
+<div class="box" style="margin-top:16px;padding:14px 18px;background:#fbefe6">
+<div style="font-size:13px">52m of coding on 25 nov isn't attached to a task.</div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button">attach to geo exam thesis</button><button type="button">ignore</button></div></div>
+
+<div style="margin-top:12px">
+<div class="ev"><span class="dim">today</span><span><span class="chip">via docs</span>lit worksheet edited 3 times<div class="dim" style="font-size:12px;margin-top:2px">last edit 07:40 · attached to <span class="lit">lit worksheet</span> <button type="button" style="margin-left:6px">undo</button></div></span></div>
+<div class="ev"><span class="dim">26 nov</span><span><span class="chip">via wakatime</span>1h 40m coding in geo-thesis<div class="dim" style="font-size:12px;margin-top:2px">attached to <span class="geo">geo exam thesis</span> <button type="button" style="margin-left:6px">undo</button></div></span></div>
+<div class="ev"><span class="dim">25 nov</span><span><span class="chip">via wakatime</span>52m coding in geo-thesis<div class="dim" style="font-size:12px;margin-top:2px">not attached</div></span></div>
+<div class="ev"><span class="dim">24 nov</span><span><span class="chip">via docs</span>thesis outline edited twice<div class="dim" style="font-size:12px;margin-top:2px">attached to <span class="geo">geo exam thesis</span> <button type="button" style="margin-left:6px">undo</button></div></span></div>
+<div class="ev"><span class="dim">24 nov</span><span><span class="chip">via docs</span>essay notes edited once<div class="dim" style="font-size:12px;margin-top:2px">attached to <span class="lit">lit essay draft</span> <button type="button" style="margin-left:6px">undo</button></div></span></div>
+</div>
+<div class="dim" style="font-size:12px;margin-top:14px;line-height:1.7">evidence from connections is labeled by source and can be undone. no activity does not mean no progress.</div>
+</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1260}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

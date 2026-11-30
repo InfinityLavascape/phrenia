@@ -1,0 +1,24 @@
+{
+  "title": "the exam week plan",
+  "ourLabel": "main",
+  "theirLabel": "exam-week",
+  "names": { "geo": "geo exam thesis", "lit": "lit worksheet", "calc": "calc revision", "poster": "poster draft", "esl": "esl challenge 5" },
+  "base": {
+    "geo": { "deadline": "2026-12-12", "windowStart": "2026-12-03", "windowEnd": "2026-12-12", "assigneeId": "linh" },
+    "lit": { "priority": "p2", "assigneeId": "you", "windowStart": "2026-11-26", "windowEnd": "2026-11-27" },
+    "poster": { "plannedMinutes": 120, "windowStart": "2026-12-08", "windowEnd": "2026-12-10" },
+    "esl": { "assigneeId": "you", "plannedMinutes": 180, "windowStart": "2026-12-06", "windowEnd": "2026-12-08" }
+  },
+  "ours": {
+    "geo": { "deadline": "2026-12-14", "windowStart": "2026-12-03", "windowEnd": "2026-12-12", "assigneeId": "linh" },
+    "lit": { "priority": "p1", "assigneeId": "you", "windowStart": "2026-11-26", "windowEnd": "2026-11-27" },
+    "poster": { "plannedMinutes": 180, "windowStart": "2026-12-08", "windowEnd": "2026-12-10" },
+    "esl": { "assigneeId": "you", "plannedMinutes": 180, "windowStart": "2026-12-06", "windowEnd": "2026-12-08" }
+  },
+  "theirs": {
+    "geo": { "deadline": "2026-12-17", "windowStart": "2026-12-06", "windowEnd": "2026-12-17", "assigneeId": "linh" },
+    "lit": { "priority": "p2", "assigneeId": "minh", "windowStart": "2026-11-26", "windowEnd": "2026-11-27" },
+    "calc": { "plannedMinutes": 240, "assigneeId": "you", "windowStart": "2026-12-05", "windowEnd": "2026-12-08" },
+    "esl": { "assigneeId": "you", "plannedMinutes": 180, "windowStart": "2026-12-06", "windowEnd": "2026-12-08" }
+  }
+}

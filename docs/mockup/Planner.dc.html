@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — AI planner</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;min-height:24px;padding:2px 10px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}
+.dim{color:#6a6a78}.sec{color:#6a6a78;margin:28px 0 10px}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:14px 18px}
+.lit{color:#1f6f9b}.esl{color:#a8501c}.geo{color:#6a4aa5}.mat{color:#2d7a4d}.ok{color:#2d7a4d}.bad{color:#a8501c}
+.chk{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1px solid #c9c9d6;border-radius:5px;background:#fff;margin:0;flex:none}
+.chk:checked{background:#1b1b24;box-shadow:inset 0 0 0 3px #fff}
+.chip{display:inline-block;font-size:12px;padding:0 7px;border-radius:4px;background:#eef0fa;color:#3a3a48;margin-right:8px}
+.row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #e6e6ee;font-size:13px}
+.kv{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid #e6e6ee;font-size:13px}
+.st{display:flex;gap:6px;flex-wrap:wrap}
+.st button[aria-pressed=true]{background:#1b1b24;color:#fff}
+.pb{height:3px;background:#ececf5;border-radius:2px;margin-top:8px}.pb i{display:block;height:3px;background:#1b1b24;border-radius:2px}
+.lr{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;font-size:12px}
+.dt{position:relative;height:30px;background-image:linear-gradient(to right,#efeff6 1px,transparent 1px);background-size:14.2857% 100%}
+.mb{position:absolute;top:4px;height:22px;box-sizing:border-box;border:1px solid;border-radius:4px;padding:0 8px;font-size:12px;line-height:20px;white-space:nowrap}
+.bg{background:#efeaf8;border-color:#cbbde8;color:#6a4aa5}.bm{background:#e8f3ec;border-color:#b4d8c1;color:#2d7a4d}.bl{background:#e7f1f8;border-color:#a9cbe2;color:#1f6f9b}.gr{background:#f1f1f7;border-color:#d9d9e4;color:#6a6a78}
+.dl{position:absolute;top:11px;width:8px;height:8px;margin-left:-4px;background:#1b1b24;transform:rotate(45deg)}
+.me{font-size:11px}
+.who{font-size:12px;color:#6a6a78;margin-bottom:4px}
+</style></helmet>
+<div class="ph" style="min-height:940px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab" href="#">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a><button type="button" aria-label="help">?</button></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:56px;margin-top:26px">
+<div style="max-width:780px">
+<div style="display:flex;align-items:center;gap:12px"><span class="dim">planner</span><span style="flex:1"></span><button type="button">new chat</button></div>
+
+<div style="margin-top:26px"><div class="who">you</div>
+<div>next week i have a calc test on wednesday and a lit test on friday, but the term project is still due dec 14. can you propose a new plan?</div></div>
+
+<div style="margin-top:28px"><div class="who">phrenia ai</div>
+<div style="max-width:660px">here is a draft that keeps time for both tests and still leaves the geography thesis on track. nothing has changed yet, and main is untouched.</div>
+
+<div class="box" style="margin-top:14px;border-style:dashed;padding:14px 18px 16px">
+<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span style="font-weight:500">draft branch · exam-week-2</span><span class="chip" style="background:#fbefe6;color:#a8501c;margin:0">draft, not saved</span></div>
+<div style="margin-top:12px">
+<div class="lr"><span></span><div style="position:relative;height:18px;font-size:12px;color:#6a6a78"><span style="position:absolute;left:0">mon 30</span><span style="position:absolute;left:28.6%">wed 2</span><span style="position:absolute;left:57.1%">fri 4</span><span style="position:absolute;left:85.7%">sun 6</span></div></div>
+<div class="lr"><span class="dim">tests</span><div class="dt"><span class="dl" style="left:35.7%"></span><span class="dl" style="left:64.3%"></span><span class="dim" style="position:absolute;left:38.5%;top:4px;font-size:12px">calc</span><span class="dim" style="position:absolute;left:67%;top:4px;font-size:12px">lit</span></div></div>
+<div class="lr"><span class="dim">main</span><div class="dt"><div class="mb gr" style="left:14.3%;width:85.7%">geo exam thesis</div></div></div>
+<div class="lr"><span style="font-weight:500">draft</span><div class="dt"><div class="mb bm" style="left:0;width:28.6%">calc prep 3h</div><div class="mb bl" style="left:28.6%;width:28.6%">lit prep 2h</div><div class="mb bg" style="left:57.1%;width:42.9%">geo thesis</div></div></div>
+</div>
+
+<div style="margin-top:14px;font-size:13px;line-height:1.9">
+<div><span class="ok">+</span> calc test prep, 3h, mon — tue <span class="dim">· fits the gap before calc quiz 4</span></div>
+<div><span class="ok">+</span> lit test prep, 2h, wed — thu <span class="dim">· lit essay draft stays on dec 9</span></div>
+<div><span style="color:#1b1b24">~</span> geo exam thesis now starts fri 4 dec <span class="dim">· deadline dec 14 unchanged</span></div>
+</div>
+
+<div class="dim" style="font-size:12px;margin-top:12px;line-height:1.8">why: both tests fall before your largest open task, so prep goes first.<br>assumptions: about 2 focus hours each weekday evening, test prep times guessed.<br>confidence: low for prep times, you have no history for tests yet.</div>
+<div style="display:flex;gap:8px;margin-top:14px"><button type="button">accept</button><button type="button">modify</button><button type="button">reject</button><button type="button">compare with main</button></div>
+</div></div>
+
+<div style="margin-top:30px"><div class="who">you</div><div>how long will calc revision take?</div></div>
+
+<div style="margin-top:28px"><div class="who">phrenia ai</div>
+<div class="box" style="margin-top:2px;padding:14px 18px 16px;max-width:600px">
+<div style="display:flex;align-items:baseline;gap:12px"><span style="font-weight:500">calc revision · about 4h of focus</span><span class="dim">range 3 to 6h</span></div>
+<div style="margin-top:12px;font-size:13px;display:grid;grid-template-columns:150px minmax(0,1fr) 36px;gap:8px;align-items:center">
+<span>find materials</span><div style="height:8px;width:25%;background:#c9cff0;border-radius:3px"></div><span class="dim">1h</span>
+<span>practice problems</span><div style="height:8px;width:50%;background:#1b1b24;border-radius:3px"></div><span class="dim">2h</span>
+<span>review mistakes</span><div style="height:8px;width:25%;background:#c9cff0;border-radius:3px"></div><span class="dim">1h</span></div>
+<div class="dim" style="font-size:12px;margin-top:12px;line-height:1.8">focus time is not calendar time: about 4 hours of work, spread over roughly 4 days.<br>based on: your task description only. no personal history yet.</div>
+<div style="display:flex;gap:8px;margin-top:14px"><button type="button">accept as subtasks</button><button type="button">modify</button><button type="button">reject</button></div></div></div>
+
+<div style="margin-top:36px;border-top:1px solid #e6e6ee;padding-top:16px">
+<textarea aria-label="Message the planner" placeholder="ask for a plan, an estimate, or an explanation..." style="width:100%;box-sizing:border-box;height:72px;font-family:inherit;font-size:13px;padding:10px 12px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24"></textarea>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button type="button">estimate a task</button><button type="button">what should i do first</button><button type="button">explain a conflict</button><span style="flex:1"></span><button type="button">send</button></div>
+</div>
+</div>
+
+<div>
+<div class="sec" style="margin-top:56px">what it can see</div>
+<div style="font-size:13px;line-height:2.1">
+<label style="display:flex;gap:10px;align-items:center"><input class="chk" type="checkbox" checked="">task titles and notes</label>
+<label style="display:flex;gap:10px;align-items:center"><input class="chk" type="checkbox" checked="">deadlines and estimates</label>
+<label style="display:flex;gap:10px;align-items:center"><input class="chk" type="checkbox" checked="">subtasks and progress</label>
+<label style="display:flex;gap:10px;align-items:center"><input class="chk" type="checkbox">pomodoro history</label>
+<label style="display:flex;gap:10px;align-items:center"><input class="chk" type="checkbox">canvas grades and weights</label>
+<label style="display:flex;gap:10px;align-items:center"><input class="chk" type="checkbox">calendar busy times</label>
+<div class="dim">google doc text: never by default</div>
+<div class="dim">source code: never sent</div></div>
+<div class="dim" style="font-size:12px;margin-top:10px;line-height:1.7">provider: google gemini, free tier. it may use what it receives to improve its products, which is why ai is opt-in. phrenia itself never trains models on your data. your teammates' personal data is never used for your suggestions.</div>
+
+<div class="dim" style="font-size:12px;margin-top:10px;line-height:1.7">14 of 20 suggestions left today. <button type="button" style="margin-left:4px">settings</button></div>
+<div class="sec">suggestion log</div>
+<div style="font-size:12px;line-height:1.9">
+<div>today · plan draft <span class="dim">· open</span></div>
+<div>today · estimate <span class="dim">· open</span></div>
+<div>25 nov · priority <span class="ok">· accepted</span></div>
+<div>24 nov · estimate <span class="bad">· rejected</span></div></div>
+</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

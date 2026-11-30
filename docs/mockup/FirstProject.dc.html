@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — First project</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;min-height:24px;padding:2px 10px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}
+.dim{color:#6a6a78}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:18px 20px}
+.field{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+.field label{font-size:12px;color:#6a6a78}
+.inp{box-sizing:border-box;font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24;width:100%}
+.btn-wide{width:100%;min-height:36px!important;font-size:13px!important}
+.or{display:flex;align-items:center;gap:12px;color:#6a6a78;font-size:12px;margin:16px 0}
+.or i{flex:1;height:1px;background:#e6e6ee}
+.lnk{background:none!important;color:#6a6a78!important;text-decoration:underline;padding:0!important;min-height:24px}
+.cap{font-size:12px;color:#6a6a78;margin-bottom:8px}</style></helmet>
+<div class="ph" style="min-height:520px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto"><div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ no project yet</span><span style="flex:1"></span>
+<a class="tab on" href="#" aria-current="page">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a><button type="button" aria-label="help">?</button></div>
+<div style="margin-top:30px;font-weight:500">welcome, you</div>
+<div class="dim" style="margin-top:4px">start with a project. everything else in phrenia lives inside one.</div>
+<div style="margin-top:22px">
+<label for="first" class="dim" style="font-size:12px;display:block;margin-bottom:6px">first project</label>
+<input id="first" class="inp" type="text" placeholder="name your first project and hit enter... (e.g. term project)">
+<div class="dim" style="margin-top:8px;font-size:12px">you can add more later in settings, under projects.</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":520}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

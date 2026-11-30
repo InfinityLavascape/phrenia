@@ -1,15 +1,33 @@
+import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
+import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
+import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
+import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
+import { migrate as migratePg } from "drizzle-orm/node-postgres/migrator";
+import type { PgDatabase } from "drizzle-orm/pg-core";
+import pg from "pg";
 import * as schema from "./schema";
 
-/** In-process Postgres for development and tests: nothing to install. Production uses a real Postgres. */
-export async function createDevDb(dataDir?: string) {
-  const client = new PGlite(dataDir);
-  const db = drizzle(client, { schema });
-  await client.exec(`
-    create table if not exists projects (id text primary key, name text not null, created_at timestamptz not null default now());
-    create table if not exists tasks (id text primary key, project_id text not null references projects(id), title text not null, plan jsonb not null default '{}'::jsonb);
-  `);
-  return { db, client };
+export type Db = PgDatabase<any, typeof schema>;
+export interface DbHandle { db: Db; close: () => Promise<void> }
+
+const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
+
+/**
+ * DATABASE_URL set  -> real Postgres (production, Neon).
+ * Otherwise         -> in-process Postgres (PGlite): in memory, or in a folder to keep data between runs.
+ * Migrations are applied every start; applying them twice does nothing.
+ */
+export async function createDb(opts: { databaseUrl?: string; devDbDir?: string } = {}): Promise<DbHandle> {
+  if (opts.databaseUrl) {
+    const pool = new pg.Pool({ connectionString: opts.databaseUrl });
+    const db = drizzlePg(pool, { schema });
+    await migratePg(db, { migrationsFolder });
+    return { db, close: () => pool.end() };
+  }
+  const client = new PGlite(opts.devDbDir || undefined);
+  const db = drizzlePglite(client, { schema });
+  await migratePglite(db, { migrationsFolder });
+  return { db, close: () => client.close() };
 }
 export { schema };

@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Sign in</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;min-height:24px;padding:2px 10px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}
+.dim{color:#6a6a78}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:18px 20px}
+.field{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+.field label{font-size:12px;color:#6a6a78}
+.inp{box-sizing:border-box;font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24;width:100%}
+.btn-wide{width:100%;min-height:36px!important;font-size:13px!important}
+.or{display:flex;align-items:center;gap:12px;color:#6a6a78;font-size:12px;margin:16px 0}
+.or i{flex:1;height:1px;background:#e6e6ee}
+.lnk{background:none!important;color:#6a6a78!important;text-decoration:underline;padding:0!important;min-height:24px}
+.cap{font-size:12px;color:#6a6a78;margin-bottom:8px}</style></helmet>
+<div class="ph" style="min-height:720px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div style="font-weight:500">phrenia</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:80px;justify-content:center;margin-top:56px">
+<div style="max-width:360px;width:100%">
+<div class="cap">state: sign in</div>
+<div class="box">
+<div style="font-weight:500;margin-bottom:14px">sign in</div>
+<button type="button" class="btn-wide">continue with google</button>
+<div class="or"><i></i>or<i></i></div>
+
+<div class="field"><label for="e-in">email</label><input id="e-in" class="inp" type="email" autocomplete="email"></div>
+<div class="field"><label for="p-in">password</label><input id="p-in" class="inp" type="password" autocomplete="current-password"></div>
+<button type="button" class="btn-wide">sign in</button>
+<div style="margin-top:14px"><button type="button" class="lnk">no account yet? create one</button></div>
+</div>
+<div class="dim" style="font-size:12px;margin-top:12px;line-height:1.7">google sign-in shares only your name and email with phrenia. phrenia never sees your google password.</div>
+</div><div style="max-width:360px;width:100%">
+<div class="cap">state: create account</div>
+<div class="box">
+<div style="font-weight:500;margin-bottom:14px">create your account</div>
+<button type="button" class="btn-wide">continue with google</button>
+<div class="or"><i></i>or<i></i></div>
+<div class="field"><label for="n-up">name</label><input id="n-up" class="inp" type="text" autocomplete="name"></div>
+<div class="field"><label for="e-up">email</label><input id="e-up" class="inp" type="email" autocomplete="email"></div>
+<div class="field"><label for="p-up">password</label><input id="p-up" class="inp" type="password" autocomplete="new-password"><span class="dim" style="font-size:12px">at least 8 characters</span></div>
+<button type="button" class="btn-wide">create account</button>
+<div style="margin-top:14px"><button type="button" class="lnk">already have an account? sign in</button></div>
+</div>
+<div class="dim" style="font-size:12px;margin-top:12px;line-height:1.7">google sign-in shares only your name and email with phrenia. phrenia never sees your google password.</div>
+</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

@@ -1,4 +1,4 @@
-# Architecture (step 0)
+# Architecture
 
 ## Packages and who may import what
 
@@ -28,6 +28,36 @@ Ollama is the installer and the model manager; Phrenia does not build its own. T
 
 All preset tags must be confirmed with `ollama pull` in step 0. LM Studio and similar tools work through the OpenAI-compatible provider.
 
+## Step 1 decisions
+
+- **Accounts:** Better Auth handles email and password accounts, sessions (cookies) and Google sign-in (on when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set). Its tables are in `apps/api/src/db/schema.ts`.
+- **Workspaces, members, projects:** our own tables, not Better Auth's organization plugin, because project access and the owner/editor/viewer rules are specific to Phrenia. The first project creates the person's own workspace with them as owner.
+- **Authorization:** one function, `can(role, action)` in `authz.ts`. Routes never compare roles themselves. People who do not belong to a project get 404, not 403, so ids reveal nothing.
+- **Concurrency:** every project has a `version`. Updates must send `If-Match`; a stale write gets 412 with the current copy, and a missing header gets 428.
+- **Same-site check:** every write to `/api/v1/*` must carry a trusted `Origin` header, because sign-in is a cookie.
+- **Database:** `DATABASE_URL` set means real Postgres; otherwise an in-process Postgres (PGlite) in a folder or in memory. Migrations (`apps/api/drizzle`) run at every start and are safe to run twice.
+- **Ids:** UUIDv7, time-ordered.
+- **Archive, never delete:** there is no delete route for projects.
+
 ## Not built yet
 
-Real schema and migrations (step 1), auth routes (step 1), plan versions and commits (step 3), everything else in the spec.
+Members and invites (step 6), merge UI (step 4), Kanban and task status (step 5), and later backlog/sprint features.
+
+## Step 3 decisions
+
+- Tasks store identity only. Branch plans reference immutable task-plan-version rows.
+- A commit stores the complete task-to-plan-version map for the branch and an immutable change summary.
+- A branch points to an immutable base commit and a compare-and-swap head commit.
+- Project creation creates `main` and its empty `start` commit transactionally. Older projects receive `main` on first planning read.
+- Branch and task ids from projects the user cannot access return 404.
+- Branch commits require one of owner/editor; viewers may read and outsiders receive 404.
+- A stale branch head returns 412 with `currentHeadCommitId`; stale saves keep the browser editor open.
+- Timeline rendering is branch-by-branch. The server, not the browser, decides the net commit and plan fields.
+
+## Step 4 decisions
+
+- Merge preview uses the planning engine's merge-base and three-way merge result.
+- Merge writes one immutable commit with `[target head, source head]` parents.
+- The target branch head moves by compare-and-swap inside the merge transaction.
+- The source branch is marked `merged`; task execution, status, Pomodoro and evidence remain project-level and unchanged.
+- The merge button stays disabled until every field and edit-versus-delete conflict has a resolution.

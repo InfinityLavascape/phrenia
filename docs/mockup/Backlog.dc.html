@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Backlog</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;padding:1px 8px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.dim{color:#6a6a78}.sec{color:#6a6a78;margin:26px 0 10px}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;padding:14px 18px;background:#fcfcff}
+.chk{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1px solid #c9c9d6;border-radius:5px;background:#fff;margin:0;flex:none}
+.card{border:1px solid #d9d9e4;border-radius:6px;background:#fff;padding:10px 12px;margin-bottom:10px}
+.tg{font-size:12px}.lit{color:#1f6f9b}.esl{color:#a8501c}.geo{color:#6a4aa5}.mat{color:#2d7a4d}
+.pb{height:3px;background:#ececf5;border-radius:2px;margin-top:8px}.pb i{display:block;height:3px;background:#1b1b24;border-radius:2px}
+.row{display:grid;grid-template-columns:20px minmax(0,1fr) 44px 40px 44px 96px 72px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #e6e6ee;font-size:12px}
+.row span.r{text-align:right}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}.chk:checked{background:#1b1b24;box-shadow:inset 0 0 0 3px #fff}.ph button{min-height:24px;padding:2px 10px!important}</style></helmet>
+<div class="ph" style="min-height:940px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab" href="#">timeline</a><a class="tab" href="#">kanban</a><a class="tab on" href="#" aria-current="page">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a><button type="button" aria-label="help">?</button></div>
+<div style="margin-top:22px"><input type="text" aria-label="Add a task" placeholder="type a task and hit enter... (Tab autocompletes @assignee)" style="width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:10px 12px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:56px;margin-top:8px">
+<div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:22px;font-size:12px"><span class="dim">backlog (5)</span><span style="flex:1"></span><span class="dim">sort:</span><button type="button">deadline</button><button type="button">priority</button><button type="button">ai suggest</button></div>
+<div class="row dim" style="font-size:12px;padding:8px 0"><span></span><span>task</span><span class="r">pri</span><span class="r">pts</span><span class="r">est</span><span class="r">due</span><span class="r">source</span></div>
+<div class="sec" style="margin:14px 0 0;font-size:12px">from canvas</div>
+<div class="row"><input class="chk" type="checkbox" aria-label="select geography exam thesis"><span>geography exam thesis</span><span class="r">p1</span><span class="r">8</span><span class="r">6h</span><span class="r">dec 14</span><span class="r dim">canvas</span></div>
+<div class="row"><input class="chk" type="checkbox" aria-label="select lit essay draft"><span>lit essay draft</span><span class="r">p2</span><span class="r">5</span><span class="r">4h</span><span class="r">dec 9</span><span class="r dim">canvas</span></div>
+<div class="row"><input class="chk" type="checkbox" aria-label="select calc quiz 4"><span>calc quiz 4</span><span class="r">p2</span><span class="r">2</span><span class="r">1h</span><span class="r">dec 3</span><span class="r dim">canvas</span></div>
+<div class="sec" style="margin:18px 0 0;font-size:12px">manual</div>
+<div class="row"><input class="chk" type="checkbox" aria-label="select geography reading"><span>geography reading</span><span class="r dim">-</span><span class="r dim">-</span><span class="r">2h</span><span class="r dim">none</span><span class="r dim">you</span></div>
+<div class="row"><input class="chk" type="checkbox" aria-label="select poster draft"><span>poster draft</span><span class="r">p3</span><span class="r">3</span><span class="r dim">-</span><span class="r dim">none</span><span class="r dim">@linh</span></div>
+<div style="display:flex;gap:10px;margin-top:16px;align-items:center"><button type="button">add to sprint 3</button><button type="button">plan on timeline</button><span class="dim" style="font-size:12px">points are not hours; both are stored</span></div>
+
+<div class="sec">canvas sync</div>
+<div class="box" style="font-size:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">calc quiz 4: canvas moved deadline dec 3 → dec 4. your value is unchanged.</span><button type="button">keep mine</button><button type="button">use canvas</button></div>
+<div class="dim" style="font-size:12px;margin-top:8px">last sync 26 nov 08:12 · 3 courses · 0 errors · manage in integrations</div>
+</div>
+
+<div>
+<div class="sec" style="margin-top:22px">plan selected into</div>
+<div class="box" style="font-size:12px;line-height:2">
+<label style="display:block;cursor:pointer"><input type="radio" name="tg" checked="" style="margin:0 8px 0 0;accent-color:#1b1b24" aria-label="Sprint 3">sprint 3 &nbsp;<span class="dim">30 nov — 13 dec</span></label>
+<div style="margin:0 0 6px 22px"><div class="pb" style="margin-top:2px"><i style="width:88%"></i></div><div class="dim" style="font-size:12px">14 of 16 pts planned</div></div>
+<label style="display:block;cursor:pointer"><input type="radio" name="tg" style="margin:0 8px 0 0;accent-color:#1b1b24" aria-label="Sprint 4">sprint 4 &nbsp;<span class="dim">not created</span></label>
+<label style="display:block;cursor:pointer"><input type="radio" name="tg" style="margin:0 8px 0 0;accent-color:#1b1b24" aria-label="No sprint">no sprint, just the timeline</label></div>
+<div class="sec">story</div>
+<div class="box" style="font-size:12px">"as a student, i can finish my exam theses before dec 14"<div class="dim" style="margin-top:6px">2 tasks · 1 subtask linked</div></div>
+<div class="dim" style="font-size:12px;margin-top:14px">burndown and retrospectives live in the sprints tab</div>
+</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

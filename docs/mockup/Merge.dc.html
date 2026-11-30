@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Compare and merge</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;padding:1px 8px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.ph button:disabled{color:#6a6a78;cursor:not-allowed;opacity:.7}
+.dim{color:#6a6a78}.sec{color:#6a6a78;margin:26px 0 10px}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:14px 18px}
+.lit{color:#1f6f9b}.esl{color:#a8501c}.geo{color:#6a4aa5}.mat{color:#2d7a4d}.ok{color:#2d7a4d}.bad{color:#a8501c}
+.chk{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1px solid #c9c9d6;border-radius:5px;background:#fff;margin:0;flex:none}
+.pb{height:3px;background:#ececf5;border-radius:2px;margin-top:8px}.pb i{display:block;height:3px;background:#1b1b24;border-radius:2px}
+.lr{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;font-size:12px}
+.mt{position:relative;height:30px;background-image:linear-gradient(to right,#efeff6 1px,transparent 1px);background-size:5.5556% 100%}
+.mb{position:absolute;top:4px;height:22px;box-sizing:border-box;border:1px solid;border-radius:4px;padding:0 8px;font-size:12px;line-height:20px;white-space:nowrap}
+.bg{background:#efeaf8;border-color:#cbbde8;color:#6a4aa5}.bm{background:#e8f3ec;border-color:#b4d8c1;color:#2d7a4d}
+.dl{position:absolute;top:11px;width:8px;height:8px;margin-left:-4px;background:#1b1b24;transform:rotate(45deg)}
+.dh{position:absolute;top:10px;width:8px;height:8px;margin-left:-4px;border:1px dashed #a8501c;transform:rotate(45deg)}
+.gh{opacity:.45}.dsh{border-style:dashed}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:4px;background:#eef0fa}
+label{display:block;cursor:pointer}input[type=radio]{margin:0 8px 0 0;accent-color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}.chk:checked{background:#1b1b24;box-shadow:inset 0 0 0 3px #fff}.ph button{min-height:24px;padding:2px 10px!important}.gh{opacity:1!important}.gh .mb{background:#f1f1f7!important;border-color:#d9d9e4!important;color:#6a6a78!important}</style></helmet>
+<div class="ph" style="min-height:940px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab on" href="#" aria-current="page">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a><button type="button" aria-label="help">?</button></div>
+<div style="display:grid;grid-template-columns:minmax(0,720px) 300px;gap:64px;margin-top:30px;justify-content:start">
+<div>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="dim">merge</span><button type="button">exam-week</button><span>→</span><button type="button">main</button></div>
+<div style="margin-top:12px;font-size:12px"><span class="ok">3 combine automatically</span><span class="dim"> · </span><span class="bad">2 need your decision</span></div>
+
+<div class="sec" style="margin-bottom:6px"><span class="geo">geo exam thesis</span> <span class="dim" style="font-size:12px">· deadline conflict</span></div>
+<div class="box" style="padding:10px 16px 14px">
+<div class="lr"><span></span><div style="position:relative;height:18px;font-size:12px;color:#6a6a78"><span style="position:absolute;left:0">dec 1</span><span style="position:absolute;left:22.2%">dec 5</span><span style="position:absolute;left:44.4%">dec 9</span><span style="position:absolute;left:66.7%">dec 13</span><span style="position:absolute;left:88.9%">dec 17</span></div></div>
+<div class="lr gh"><span>base</span><div class="mt"><div class="mb bg" style="left:11.1%;width:50%">window</div><span class="dl" style="left:61.1%"></span></div></div>
+<div class="lr"><span>main</span><div class="mt"><div class="mb bg" style="left:11.1%;width:50%">window</div><span class="dl" style="left:72.2%"></span></div></div>
+<div class="lr"><span>exam-week</span><div class="mt"><div class="mb bg" style="left:27.8%;width:61.1%">moved +3d</div><span class="dl" style="left:88.9%"></span></div></div>
+<div class="lr" style="border-top:1px solid #e6e6ee;margin-top:4px"><span style="font-weight:500">result</span><div class="mt"><div class="mb bg" style="left:27.8%;width:61.1%">window from exam-week</div><span class="dh" style="left:72.2%"></span><span class="dh" style="left:88.9%"></span></div></div>
+<div class="lr" style="align-items:start;font-size:12px"><span></span><div role="radiogroup" aria-label="Deadline for geo exam thesis" style="display:flex;gap:22px;flex-wrap:wrap;margin-top:2px"><span class="bad" style="font-size:12px">deadline: pick one</span><label><input type="radio" name="dl" aria-label="Keep main deadline dec 14">dec 14 (main)</label><label><input type="radio" name="dl" aria-label="Take exam-week deadline dec 17">dec 17 (exam-week)</label><label><input type="radio" name="dl" aria-label="Enter another deadline">other <input type="text" aria-label="Custom deadline" placeholder="mm/dd" style="width:60px;font-family:inherit;font-size:12px;padding:1px 6px;border:1px solid #c9c9d6;border-radius:4px;background:#fff"></label></div></div>
+</div>
+
+<div class="sec" style="margin-bottom:6px"><span class="lit">lit worksheet</span> <span class="dim" style="font-size:12px">· different fields, kept both</span></div>
+<div class="box" style="padding:12px 16px;font-size:12px;line-height:2.1">
+<div class="lr"><span>main</span><span>priority <span class="dim">p2 →</span> <span class="chip">p1</span></span></div>
+<div class="lr"><span>exam-week</span><span>assignee <span class="dim">@you →</span> <span class="chip">@minh</span></span></div>
+<div class="lr" style="border-top:1px solid #e6e6ee"><span style="font-weight:500">result</span><span><span class="ok">auto</span> &nbsp;p1 · @minh</span></div>
+</div>
+
+<div class="sec" style="margin-bottom:6px"><span class="mat">calc revision</span> <span class="dim" style="font-size:12px">· new on exam-week</span></div>
+<div class="box" style="padding:10px 16px">
+<div class="lr"><span></span><div style="position:relative;height:18px;font-size:12px;color:#6a6a78"><span style="position:absolute;left:0">dec 1</span><span style="position:absolute;left:22.2%">dec 5</span><span style="position:absolute;left:44.4%">dec 9</span><span style="position:absolute;left:66.7%">dec 13</span><span style="position:absolute;left:88.9%">dec 17</span></div></div>
+<div class="lr gh"><span>main</span><div class="mt"><span class="dim" style="position:absolute;top:6px;left:4px">not in plan</span></div></div>
+<div class="lr"><span>exam-week</span><div class="mt"><div class="mb bm dsh" style="left:22.2%;width:16.7%">+ 4h</div></div></div>
+<div class="lr" style="border-top:1px solid #e6e6ee;margin-top:4px"><span style="font-weight:500">result</span><div class="mt"><div class="mb bm" style="left:22.2%;width:16.7%">4h</div><span class="ok" style="position:absolute;left:42%;top:6px;font-size:12px">auto: added to main</span></div></div>
+</div>
+
+<div class="sec" style="margin-bottom:6px">poster draft <span class="bad" style="font-size:12px">· edited vs removed</span></div>
+<div class="box" style="padding:10px 16px 14px">
+<div class="lr"><span></span><div style="position:relative;height:18px;font-size:12px;color:#6a6a78"><span style="position:absolute;left:0">dec 1</span><span style="position:absolute;left:22.2%">dec 5</span><span style="position:absolute;left:44.4%">dec 9</span><span style="position:absolute;left:66.7%">dec 13</span><span style="position:absolute;left:88.9%">dec 17</span></div></div>
+<div class="lr gh"><span>base</span><div class="mt"><div class="mb" style="left:38.9%;width:16.7%;background:#f1f1f7;border-color:#d9d9e4">2h</div></div></div>
+<div class="lr"><span>main</span><div class="mt"><div class="mb" style="left:38.9%;width:16.7%;background:#eef0fa;border-color:#c9cff0">3h</div></div></div>
+<div class="lr"><span>exam-week</span><div class="mt"><span class="dim" style="position:absolute;top:6px;left:38.9%">removed from plan</span></div></div>
+<div class="lr" style="align-items:start;font-size:12px;border-top:1px solid #e6e6ee;margin-top:4px;padding-top:6px"><span style="font-weight:500">result</span><div role="radiogroup" aria-label="What to do with poster draft" style="display:flex;gap:22px;flex-wrap:wrap"><label><input type="radio" name="pd" aria-label="Keep task">keep (3h)</label><label><input type="radio" name="pd" aria-label="Remove from plan">remove from plan</label><label><input type="radio" name="pd" aria-label="Move to backlog">move to backlog</label></div></div>
+</div>
+
+<div class="box" style="margin-top:22px;font-size:12px;line-height:1.9"><span class="bad">warning</span> &nbsp;dec 5 — dec 8: calc revision and esl challenge 5 overlap for @you. <span class="dim">Nothing is moved automatically.</span></div>
+<div class="box" style="margin-top:12px;font-size:12px">
+<input type="text" aria-label="Merge message" value="merge exam-week into main" style="width:100%;box-sizing:border-box;font-family:inherit;font-size:12px;padding:7px 10px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24">
+<div style="margin-top:10px;display:flex;gap:10px;align-items:center"><button type="button" disabled="">merge into main</button><span class="bad" style="font-size:12px">resolve 2 conflicts first</span><span style="flex:1"></span><button type="button">cancel</button></div>
+<div class="dim" style="margin-top:8px;font-size:12px">status, pomodoros and evidence are not changed by a merge</div></div>
+</div>
+
+<div>
+<div class="dim" style="margin-bottom:12px">history</div>
+<div style="position:relative;display:grid;grid-template-columns:84px minmax(0,1fr)">
+<svg width="84" height="416" viewBox="0 0 84 416" aria-hidden="true">
+<line x1="62" y1="26" x2="62" y2="130" stroke="#8a8aa0" stroke-dasharray="3 3"></line>
+<line x1="62" y1="130" x2="62" y2="390" stroke="#1b1b24" stroke-width="1.5"></line>
+<path d="M62 26 C 62 52, 22 52, 22 78" fill="none" stroke="#8a8aa0" stroke-dasharray="3 3"></path>
+<path d="M22 78 L22 286 C 22 312, 62 312, 62 338" fill="none" stroke="#6a4aa5" stroke-width="1.5"></path>
+<circle cx="62" cy="26" r="5" fill="#fff" stroke="#8a8aa0" stroke-dasharray="2 2"></circle>
+<circle cx="22" cy="78" r="5" fill="#6a4aa5"></circle><circle cx="62" cy="130" r="5" fill="#1b1b24"></circle>
+<circle cx="22" cy="182" r="5" fill="#6a4aa5"></circle><circle cx="62" cy="234" r="5" fill="#1b1b24"></circle>
+<circle cx="22" cy="286" r="5" fill="#6a4aa5"></circle><circle cx="62" cy="338" r="6" fill="#fff" stroke="#1b1b24" stroke-width="2"></circle>
+<circle cx="62" cy="390" r="5" fill="#1b1b24"></circle></svg>
+<div style="display:grid;grid-template-rows:repeat(8,52px);font-size:12px;line-height:1.35">
+<div style="padding-top:11px"><span class="dim">merge (pending)</span><br><span class="dim" style="font-size:12px">a41f + f09b</span></div>
+<div style="padding-top:11px">move geo thesis +3d<br><span class="dim" style="font-size:12px">f09b · exam-week · 26 nov</span></div>
+<div style="padding-top:11px">deadline dec 14<br><span class="dim" style="font-size:12px">a41f · main · 26 nov</span></div>
+<div style="padding-top:11px">add calc revision<br><span class="dim" style="font-size:12px">e2a1 · exam-week · 25 nov</span></div>
+<div style="padding-top:11px">lit worksheet p1<br><span class="dim" style="font-size:12px">b93d · main · 25 nov</span></div>
+<div style="padding-top:11px">remove poster draft<br><span class="dim" style="font-size:12px">d58c · exam-week · 24 nov</span></div>
+<div style="padding-top:11px">merge split-geo <span class="chip">base</span><br><span class="dim" style="font-size:12px">c7e2 · main · 24 nov</span></div>
+<div style="padding-top:11px">add esl challenge 5<br><span class="dim" style="font-size:12px">9d10 · main · 20 nov</span></div>
+</div></div>
+<div class="dim" style="font-size:12px;margin-top:10px"><span class="geo">●</span> exam-week &nbsp; ● main</div>
+</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

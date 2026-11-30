@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Timeline: branch and edit</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;min-height:24px;padding:2px 10px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}
+.dim{color:#6a6a78}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:14px 18px}
+.inp{box-sizing:border-box;font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24}
+.lbl{font-size:12px;color:#6a6a78;display:block;margin-bottom:4px}
+.st{display:flex;gap:6px;flex-wrap:wrap}.st button[aria-pressed=true]{background:#1b1b24;color:#fff}
+.lane{display:grid;grid-template-columns:190px 1fr;border-top:1px solid #e6e6ee}
+.track{position:relative;height:76px;background-image:linear-gradient(to right,#efeff6 1px,transparent 1px);background-size:3.5714% 100%}
+.bar{position:absolute;height:28px;box-sizing:border-box;border:1px solid #c9cff0;border-radius:4px;padding:0 8px;font-size:12px;line-height:26px;white-space:nowrap;background:#eef0fa;color:#3a3a48;cursor:pointer}
+.r1{top:8px}.r2{top:40px}
+.same{background:#f1f1f7;border-color:#d9d9e4;color:#6a6a78}.new{border-style:dashed}.sel{border:2px solid #1b1b24;line-height:24px}
+.dl{position:absolute;top:17px;width:8px;height:8px;margin-left:-4px;background:#1b1b24;transform:rotate(45deg)}
+.row{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid #e6e6ee;font-size:12px}</style></helmet>
+<div class="ph" style="min-height:1100px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab on" href="#" aria-current="page">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a></div>
+
+<div style="margin-top:22px"><label for="qa" class="lbl">add a task to exam-week</label>
+<input id="qa" class="inp" type="text" placeholder="type a task and hit enter... (e.g. finish calc pset #12/10 ~3h !p1)" style="width:100%">
+<div class="dim" style="margin-top:8px;font-size:12px">#12/14 deadline &nbsp; #12/10-12/14 window &nbsp; #mon #today #tmrw &nbsp; ~3h estimate &nbsp; !p1 priority</div></div>
+
+<div style="display:flex;align-items:center;gap:12px;margin-top:30px;flex-wrap:wrap"><span class="dim">timeline</span><span style="flex:1"></span>
+<span class="dim" style="font-size:12px">25 nov — 22 dec</span>
+<div class="st" role="group" aria-label="Range"><button type="button" aria-pressed="false">2 weeks</button><button type="button" aria-pressed="true">4 weeks</button><button type="button" aria-pressed="false">8 weeks</button></div>
+<button type="button">+ branch</button></div>
+
+<div style="margin-top:12px">
+<div class="lane" style="border-top:0"><div></div><div style="position:relative;height:22px;font-size:12px;color:#6a6a78"><span style="position:absolute;left:0">nov 25</span><span style="position:absolute;left:28.57%">dec 3</span><span style="position:absolute;left:57.14%">dec 10</span><span style="position:absolute;left:85.71%">dec 17</span></div></div>
+<div class="lane"><div style="padding:10px 12px 0 0"><button type="button" aria-pressed="false" style="padding:0;background:none;color:#1b1b24"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#1b1b24;margin-right:8px"></span>main</button><div class="dim" style="font-size:12px;padding-left:16px">head a41f · 12 commits</div></div>
+<div class="track"><div style="position:absolute;left:10.7%;top:0;bottom:0;border-left:1px solid #1b1b24"></div>
+<button type="button" class="bar  r1" style="left:3.57%;width:7.14%">lit worksheet</button><span class="dl" style="left:10.7%"></span>
+<button type="button" class="bar  r1" style="left:28.57%;width:35.71%">geo exam thesis</button><span class="dl" style="left:71.43%"></span>
+<button type="button" class="bar  r2" style="left:39.29%;width:10.71%">esl challenge 5</button></div></div>
+<div class="lane" style="border-bottom:1px solid #e6e6ee"><div style="padding:10px 12px 0 0"><button type="button" aria-pressed="true" style="padding:0;background:none;color:#1b1b24;text-decoration:underline"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #1b1b24;margin-right:8px;box-sizing:border-box"></span>exam-week</button><div class="dim" style="font-size:12px;padding-left:16px">editing here · head f09b · 3 commits</div></div>
+<div class="track"><div style="position:absolute;left:10.7%;top:0;bottom:0;border-left:1px solid #1b1b24"></div>
+<button type="button" class="bar same r1" style="left:3.57%;width:7.14%">lit worksheet</button>
+<button type="button" class="bar sel r1" style="left:39.29%;width:42.86%">geo exam thesis</button><span class="dl" style="left:82.14%"></span>
+<button type="button" class="bar same r2" style="left:39.29%;width:10.71%">esl challenge 5</button>
+<button type="button" class="bar new r2" style="left:35.71%;width:14.29%">calc revision</button></div></div>
+</div>
+<div class="dim" style="font-size:12px;margin-top:8px">grey bars match main. coloured bars changed on this branch, dashed bars exist only here. tasks without dates sit in a row under the lanes.</div>
+
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;margin-top:30px;align-items:start">
+<div class="box"><div style="font-weight:500;margin-bottom:12px">new branch</div>
+<label class="lbl" for="bn">name</label><input id="bn" class="inp" type="text" placeholder="e.g. exam-week" style="width:100%;margin-bottom:12px">
+<label class="lbl" for="bf">start from</label><select id="bf" class="inp" style="width:100%;margin-bottom:14px"><option>main, as it is now (a41f)</option><option>exam-week, as it is now (f09b)</option></select>
+<div style="display:flex;gap:8px"><button type="button">create branch</button><button type="button">cancel</button></div>
+<div class="dim" style="font-size:12px;margin-top:10px">a branch starts as a copy of the plan. changing it never changes main until you merge.</div></div>
+
+<div class="box"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><span style="font-weight:500">geo exam thesis</span><span class="dim" style="font-size:12px">on exam-week · differs from main</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px">
+<div><label class="lbl" for="ws">window starts</label><input id="ws" class="inp" type="date" value="2026-12-06" style="width:100%"></div>
+<div><label class="lbl" for="we">window ends</label><input id="we" class="inp" type="date" value="2026-12-17" style="width:100%"></div>
+<div><label class="lbl" for="dd">deadline</label><input id="dd" class="inp" type="date" value="2026-12-17" style="width:100%"></div>
+<div><label class="lbl" for="pm">planned time</label><input id="pm" class="inp" type="text" value="6h" style="width:100%"></div>
+<div style="grid-column:span 2"><span class="lbl">priority</span><div class="st" role="group" aria-label="Priority"><button type="button" aria-pressed="false">p1</button><button type="button" aria-pressed="true">p2</button><button type="button" aria-pressed="false">p3</button><button type="button" aria-pressed="false">none</button></div></div></div>
+<label class="lbl" for="cm" style="margin-top:14px">what changed? (optional)</label><input id="cm" class="inp" type="text" placeholder="moved geo exam thesis +3d" style="width:100%">
+<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button">save to exam-week</button><button type="button">remove from plan</button><button type="button">close</button></div></div></div>
+
+<div class="dim" style="margin:30px 0 8px">history · exam-week</div>
+<div class="box" style="padding:4px 18px">
+<div class="row"><span class="dim" style="width:90px">26 nov 09:12</span><span style="flex:1">moved geo exam thesis +3d</span><span class="dim">you · f09b</span></div>
+<div class="row"><span class="dim" style="width:90px">25 nov 16:40</span><span style="flex:1">added "calc revision"</span><span class="dim">you · e2a1</span></div>
+<div class="row"><span class="dim" style="width:90px">24 nov 20:05</span><span style="flex:1">branch created from main</span><span class="dim">you · c7e2</span></div></div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

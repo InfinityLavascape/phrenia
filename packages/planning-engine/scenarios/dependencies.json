@@ -1,0 +1,22 @@
+{
+  "title": "two people edit what a task waits for",
+  "ourLabel": "main",
+  "theirLabel": "plan-b",
+  "names": { "write": "write up", "data": "clean data", "plot": "plot results", "read": "read papers" },
+  "base": {
+    "write": { "dependsOn": ["data", "plot"], "windowStart": "2026-12-10", "windowEnd": "2026-12-12", "assigneeId": "you" },
+    "data": { "windowStart": "2026-12-01", "windowEnd": "2026-12-04", "assigneeId": "you" },
+    "plot": { "windowStart": "2026-12-05", "windowEnd": "2026-12-08", "assigneeId": "you" }
+  },
+  "ours": {
+    "write": { "dependsOn": ["data", "plot", "read"], "windowStart": "2026-12-10", "windowEnd": "2026-12-12", "assigneeId": "you" },
+    "data": { "windowStart": "2026-12-01", "windowEnd": "2026-12-04", "assigneeId": "you" },
+    "plot": { "windowStart": "2026-12-05", "windowEnd": "2026-12-08", "assigneeId": "you" },
+    "read": { "windowStart": "2026-12-11", "windowEnd": "2026-12-13", "assigneeId": "linh" }
+  },
+  "theirs": {
+    "write": { "dependsOn": ["plot"], "windowStart": "2026-12-10", "windowEnd": "2026-12-12", "assigneeId": "you" },
+    "data": { "windowStart": "2026-12-01", "windowEnd": "2026-12-04", "assigneeId": "you" },
+    "plot": { "windowStart": "2026-12-05", "windowEnd": "2026-12-08", "assigneeId": "you" }
+  }
+}

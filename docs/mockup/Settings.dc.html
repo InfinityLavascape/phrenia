@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Settings and data privacy</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;min-height:24px;padding:2px 10px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}
+.dim{color:#6a6a78}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:4px 20px}
+.ok{color:#2d7a4d}.bad{color:#a8501c}
+.chk{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1px solid #c9c9d6;border-radius:5px;background:#fff;margin:0;flex:none}
+.chk:disabled{background:#f1f1f7;cursor:not-allowed}.chk:checked{background:#1b1b24;box-shadow:inset 0 0 0 3px #fff}
+.st{display:flex;gap:6px;flex-wrap:wrap}
+.st button[aria-pressed=true]{background:#1b1b24;color:#fff}
+.h{color:#6a6a78;margin:36px 0 10px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:14px 0;border-bottom:1px solid #e6e6ee}
+.sr:last-child{border-bottom:0}
+.sr .d{color:#6a6a78;font-size:12px;line-height:1.6;margin-top:2px}
+.inp{box-sizing:border-box;font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24}
+.ix a{display:block;padding:5px 0}
+</style></helmet>
+<div class="ph" style="min-height:1500px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab" href="#">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab on" href="#" aria-current="page">settings</a><button type="button" aria-label="help">?</button></div>
+
+<div style="display:grid;grid-template-columns:190px minmax(0,760px);gap:64px;margin-top:30px;align-items:start">
+<div class="ix" style="font-size:13px;position:sticky;top:20px">
+<a class="tab" href="#account">account</a><a class="tab" href="#time">time and dates</a><a class="tab" href="#pomodoro">pomodoro</a><a class="tab" href="#notify">notifications</a><a class="tab" href="#projects">projects</a><a class="tab" href="#project">this project</a><a class="tab on" href="#privacy" aria-current="location" style="display:inline-block">data and privacy</a>
+</div>
+
+<div>
+<div class="h" id="account" style="margin-top:0">account</div>
+<div class="box">
+<div class="sr"><div>name<div class="d">shown to teammates</div></div><input class="inp" type="text" aria-label="Name" value="you"></div>
+<div class="sr"><div>sign in<div class="d">phrenia account · google sign-in connected</div></div><button type="button">manage</button></div>
+<div class="sr"><div>sign out<div class="d">ends this session on this device.</div></div><button type="button">sign out</button></div>
+</div>
+
+<div class="h" id="time">time and dates</div>
+<div class="box">
+<div class="sr"><div>timezone<div class="d">dates are shown in your timezone. times are stored in utc.</div></div><button type="button">automatic from device ▾</button></div>
+<div class="sr"><div>week starts on</div><div class="st" role="group" aria-label="Week starts on"><button type="button" aria-pressed="true">monday</button><button type="button" aria-pressed="false">sunday</button></div></div>
+<div class="sr"><div>a deadline with only a date<div class="d">stays a date. it is not turned into a time of day.</div></div><span class="dim" style="font-size:12px">always</span></div>
+</div>
+
+<div class="h" id="pomodoro">pomodoro</div>
+<div class="box">
+<div class="sr"><div><label for="fm">focus length</label></div><span><input id="fm" class="inp" type="text" value="25" style="width:56px"> <span class="dim">min</span></span></div>
+<div class="sr"><div><label for="bm">break length</label></div><span><input id="bm" class="inp" type="text" value="5" style="width:56px"> <span class="dim">min</span></span></div>
+<div class="sr"><div>one session at a time<div class="d">a timer can only run on one device at once. starting another asks first.</div></div><span class="dim" style="font-size:12px">always</span></div>
+</div>
+
+<div class="h" id="notify">notifications</div>
+<div class="box">
+<label class="sr"><span>canvas changes a deadline</span><input class="chk" type="checkbox" checked=""></label>
+<label class="sr"><span>a connection needs to be reconnected</span><input class="chk" type="checkbox" checked=""></label>
+<label class="sr"><span>a teammate merges a branch</span><input class="chk" type="checkbox" checked=""></label>
+<label class="sr"><span>an ai suggestion is ready</span><input class="chk" type="checkbox"></label>
+</div>
+
+<div class="h" id="projects">projects</div>
+<div class="box">
+<div class="sr"><div>term project<div class="d">owner · open now</div></div><span class="dim" style="font-size:12px">current</span></div>
+<div class="sr"><div>essay series<div class="d">owner</div></div><button type="button">open</button></div>
+<div class="sr" style="display:block"><label for="newproj" style="display:block">new project<span class="d" style="display:block">a project holds its own plan, tasks and evidence.</span></label><input id="newproj" class="inp" type="text" placeholder="type a project name and hit enter..." style="width:100%;margin-top:8px"><div class="d" style="margin-top:6px">e.g. "term project" · up to 80 characters</div></div>
+</div>
+
+<div class="h" id="project">this project · term project</div>
+<div class="box">
+<div class="sr"><div><label for="pn">project name</label></div><input id="pn" class="inp" type="text" value="term project"></div>
+<label class="sr"><span>use sprints<span class="d" style="display:block">optional. sprints are not branches.</span></span><input class="chk" type="checkbox" checked=""></label>
+<label class="sr"><span>use story points<span class="d" style="display:block">scale 1, 2, 3, 5, 8. stored apart from hour estimates.</span></span><input class="chk" type="checkbox"></label>
+<div class="sr"><div>archive project<div class="d">archived projects keep every commit, status and piece of evidence.</div></div><button type="button">archive</button></div>
+</div>
+
+<div class="h" id="privacy" style="color:#1b1b24;font-weight:500">data and privacy</div>
+<div class="dim" style="font-size:12px;margin:-4px 0 12px">you decide what leaves phrenia. nothing below is on unless you turn it on.</div>
+
+<div class="dim" style="font-size:12px;margin:18px 0 6px">ai suggestions</div>
+<div class="box">
+<label class="sr"><span>turn on ai suggestions<span class="d" style="display:block">off by default. nothing is sent to an ai service while this is off.</span></span><input class="chk" type="checkbox"></label>
+<div class="sr"><div>who processes your data<div class="d">google gemini api, free tier. google may use what is sent to improve its products. phrenia sends only the fields you allow below.</div></div><span class="dim" style="font-size:12px">read before turning on</span></div>
+<div class="sr"><div>daily limit<div class="d">free services have usage limits. when yours is used up, suggestions pause and the rest of phrenia keeps working.</div></div><span class="dim" style="font-size:12px">20 a day</span></div>
+</div>
+
+<div class="dim" style="font-size:12px;margin:26px 0 6px">what ai can see once it is on</div>
+<div class="box">
+<label class="sr"><span>task titles and notes</span><input class="chk" type="checkbox" disabled></label>
+<label class="sr"><span>deadlines and estimates</span><input class="chk" type="checkbox" disabled></label>
+<label class="sr"><span>subtasks and progress</span><input class="chk" type="checkbox" disabled></label>
+<label class="sr"><span>pomodoro history<span class="d" style="display:block">makes estimates fit you. only yours, never shared with teammates' suggestions.</span></span><input class="chk" type="checkbox" disabled></label>
+<label class="sr"><span>canvas grades and weights<span class="d" style="display:block">helps ai rank tasks. needs canvas to be connected.</span></span><input class="chk" type="checkbox" disabled></label>
+<label class="sr"><span>calendar busy times<span class="d" style="display:block">busy and free only, never event titles.</span></span><input class="chk" type="checkbox" disabled></label>
+<div class="sr"><div>google doc text<div class="d">never read automatically. you can share a document with ai one time, on purpose.</div></div><span class="dim" style="font-size:12px">never by default</span></div>
+<div class="sr"><div>source code<div class="d">phrenia never receives it. wakatime shares coding time only.</div></div><span class="dim" style="font-size:12px">never sent</span></div>
+</div>
+
+<div class="dim" style="font-size:12px;margin:26px 0 6px">what is kept</div>
+<div class="box">
+<label class="sr"><span>keep the full text of ai chats<span class="d" style="display:block">off: only the kind of suggestion, when, who asked and what you decided are kept.</span></span><input class="chk" type="checkbox"></label>
+<label class="sr"><span>use my data to train models<span class="d" style="display:block">off. phrenia asks first and clearly before this ever changes.</span></span><input class="chk" type="checkbox"></label>
+<div class="sr"><div>change history<div class="d">who changed a task, merged a branch, changed a role or connected a service is recorded and visible to everyone with access.</div></div><button type="button">open activity</button></div>
+</div>
+
+<div class="dim" style="font-size:12px;margin:26px 0 6px">connections</div>
+<div class="box">
+<div class="sr"><div>canvas<div class="d">assignment and quiz details. tokens are encrypted and used only by the server.</div></div><span class="bad" style="font-size:12px">needs reconnect</span></div>
+<div class="sr"><div>google docs<div class="d">title, link and last edited time of the documents you chose.</div></div><span class="ok" style="font-size:12px">connected</span></div>
+<div class="sr"><div>wakatime<div class="d">coding time per project.</div></div><span class="ok" style="font-size:12px">connected</span></div>
+<div class="sr"><div>google calendar<div class="d">not connected.</div></div><span class="dim" style="font-size:12px">off</span></div>
+<div class="sr"><div>manage, revoke or disconnect<div class="d">disconnecting stops phrenia using the token and removes the stored credential.</div></div><button type="button">open integrations</button></div>
+</div>
+
+<div class="dim" style="font-size:12px;margin:26px 0 6px">your data</div>
+<div class="box">
+<div class="sr"><div>download my data<div class="d">tasks, plans, evidence and ai decisions in one file.</div></div><button type="button">download</button></div>
+<div class="sr"><div>delete my account<div class="d">removes your sign-in and personal settings. shared projects stay for the team.</div></div><button type="button" style="color:#a8501c">delete account</button></div>
+</div>
+</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

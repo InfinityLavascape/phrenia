@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Sprints</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;padding:1px 8px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.dim{color:#6a6a78}.sec{color:#6a6a78;margin:26px 0 10px}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:14px 18px}
+.lit{color:#1f6f9b}.esl{color:#a8501c}.geo{color:#6a4aa5}.mat{color:#2d7a4d}.ok{color:#2d7a4d}.bad{color:#a8501c}
+.chk{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1px solid #c9c9d6;border-radius:4px;background:#fff;margin:0;flex:none}
+.chip{display:inline-block;font-size:12px;padding:0 7px;border-radius:4px;background:#eef0fa;color:#3a3a48;margin-right:8px}
+.lr{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;font-size:12px}
+.gt{position:relative;height:30px;background-image:linear-gradient(to right,#efeff6 1px,transparent 1px);background-size:7.1429% 100%}
+.mb{position:absolute;top:4px;height:22px;box-sizing:border-box;border:1px solid;border-radius:4px;padding:0 8px;font-size:12px;line-height:20px;white-space:nowrap}
+.bg{background:#efeaf8;border-color:#cbbde8;color:#6a4aa5}.bm{background:#e8f3ec;border-color:#b4d8c1;color:#2d7a4d}.be{background:#fbefe6;border-color:#eec3a5;color:#a8501c}.bl{background:#e7f1f8;border-color:#a9cbe2;color:#1f6f9b}
+.msg{display:grid;grid-template-columns:18px 130px minmax(0,1fr) 64px;gap:14px;align-items:center;padding:8px 14px;border-bottom:1px solid #e6e6ee;font-size:12px;background:#fcfcff}
+.msg:hover{background:#f1f1fa}
+.msg .s{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.u{font-weight:500}.r{text-align:right}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}.chk:checked{background:#1b1b24;box-shadow:inset 0 0 0 3px #fff}.ph button{min-height:24px;padding:2px 10px!important}</style></helmet>
+<div class="ph" style="min-height:940px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab" href="#">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab on" href="#" aria-current="page">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a><button type="button" aria-label="help">?</button></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:30px"><span class="dim">sprints</span><span style="flex:1"></span><button type="button">+ new sprint</button></div>
+
+<div class="box" style="margin-top:14px;padding:16px 20px 12px">
+<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><span style="font-weight:500">sprint 3</span><span class="dim" style="font-size:12px">starts mon 30 nov · ends 13 dec · 14 days</span><span style="flex:1"></span><span class="dim" style="font-size:12px">goal: finish exam theses without dropping calc</span></div>
+<div style="margin-top:14px">
+<div class="lr"><span></span><div style="position:relative;height:18px;font-size:12px;color:#6a6a78"><span style="position:absolute;left:0">nov 30</span><span style="position:absolute;left:21.4%">dec 3</span><span style="position:absolute;left:42.9%">dec 6</span><span style="position:absolute;left:64.3%">dec 9</span><span style="position:absolute;left:85.7%">dec 12</span></div></div>
+<div style="position:relative">
+<div style="position:absolute;left:calc(150px + (100% - 150px) * .3571);width:calc((100% - 150px) * .1429);top:0;bottom:0;background:#f4f4f9"></div>
+<div style="position:absolute;left:calc(150px + (100% - 150px) * .8571);width:calc((100% - 150px) * .1429);top:0;bottom:0;background:#f4f4f9"></div>
+<div class="lr" style="position:relative"><span class="esl">esl challenge 5</span><div class="gt"><div class="mb be" style="left:0;width:14.3%">due dec 1</div></div></div>
+<div class="lr" style="position:relative"><span class="geo">geo exam thesis</span><div class="gt"><div class="mb bg" style="left:21.4%;width:78.6%">6h · due dec 14</div></div></div>
+<div class="lr" style="position:relative"><span class="mat">calc quiz 4</span><div class="gt"><div class="mb bm" style="left:21.4%;width:14.3%">1h</div></div></div>
+<div class="lr" style="position:relative"><span class="lit">lit essay draft</span><div class="gt"><div class="mb bl" style="left:35.7%;width:35.7%">4h · due dec 9</div></div></div>
+<div class="lr" style="position:relative"><span class="mat">calc revision</span><div class="gt"><div class="mb bm" style="left:35.7%;width:28.6%;border-style:dashed">4h · exam-week only</div></div></div>
+</div></div>
+<div class="dim" style="font-size:12px;margin-top:4px">6 tasks · 14 pts · shaded days are weekends · sprint scope lives in backlog</div>
+</div>
+
+<div class="dim" style="margin:30px 0 8px">history</div>
+<div class="box" style="padding:0">
+<div style="padding:16px 20px;border-bottom:1px solid #e6e6ee">
+<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><span style="font-weight:500">sprint 2</span><span class="dim" style="font-size:12px">16 nov — 29 nov</span><span class="ok" style="font-size:12px">closed</span><span style="flex:1"></span><button type="button">collapse</button></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:16px">
+<div style="font-size:12px">
+<div class="dim" style="font-size:12px">tasks</div>
+<div style="display:flex;height:10px;margin-top:6px;gap:2px"><div style="flex:5;background:#1b1b24;border-radius:3px"></div><div style="flex:1;background:#d9d9e4;border-radius:3px"></div></div>
+<div style="margin-top:6px"><span>5 done</span><span class="dim"> · 1 not done (lit essay draft) · 1 added · 1 removed</span></div>
+<div class="dim" style="font-size:12px;margin-top:16px">hours</div>
+<div style="margin-top:6px;display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center"><span class="dim">estimate</span><div style="height:8px;width:78%;background:#c9cff0;border-radius:3px"></div><span class="dim">actual</span><div style="height:8px;width:100%;background:#1b1b24;border-radius:3px"></div></div>
+<div class="dim" style="margin-top:6px">18h planned · 23h worked · 21 sessions</div>
+</div>
+<div><svg viewBox="0 0 300 120" width="100%" role="img" aria-label="Sprint 2 burndown in points, with scope change"><line x1="10" y1="12" x2="290" y2="104" stroke="#b9b9c9" stroke-dasharray="4 4"></line><polyline points="10,12 60,26 110,34 110,26 170,58 230,86 290,98" fill="none" stroke="#1b1b24" stroke-width="1.5"></polyline><text x="114" y="22" font-size="9" fill="#6a6a78" font-family="monospace">+2 pts</text><text x="10" y="117" font-size="9" fill="#6a6a78" font-family="monospace">16 nov</text><text x="254" y="117" font-size="9" fill="#6a6a78" font-family="monospace">29 nov</text></svg></div>
+</div>
+<div style="margin-top:14px">
+<textarea aria-label="Retrospective notes" placeholder="what went well, what didn't, what to change?" style="width:100%;box-sizing:border-box;height:56px;font-family:inherit;font-size:12px;padding:8px 10px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24"></textarea>
+<div style="margin-top:8px"><button type="button">summarize with ai</button> <span class="dim" style="font-size:12px">draft for discussion, never a rating of anyone</span></div></div>
+</div>
+<div style="padding:14px 20px;display:flex;gap:14px;align-items:baseline;font-size:12px"><span style="font-weight:500">sprint 1</span><span class="dim">2 nov — 15 nov</span><span class="dim" style="flex:1">4 of 4 done · est 12h · actual 11h · retro written</span><button type="button">open</button></div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

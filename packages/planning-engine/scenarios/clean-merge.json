@@ -1,0 +1,19 @@
+{
+  "title": "a branch that only touches other tasks",
+  "ourLabel": "main",
+  "theirLabel": "split-geo",
+  "names": { "geo": "geo exam thesis", "esl": "esl challenge 5", "lit": "lit essay draft" },
+  "base": {
+    "geo": { "deadline": "2026-12-14", "windowStart": "2026-12-03", "windowEnd": "2026-12-14", "assigneeId": "linh" },
+    "esl": { "deadline": "2026-12-10", "windowStart": "2026-12-01", "windowEnd": "2026-12-04", "assigneeId": "you" }
+  },
+  "ours": {
+    "geo": { "deadline": "2026-12-14", "windowStart": "2026-12-03", "windowEnd": "2026-12-14", "assigneeId": "linh" },
+    "esl": { "deadline": "2026-12-10", "windowStart": "2026-12-02", "windowEnd": "2026-12-05", "assigneeId": "you" }
+  },
+  "theirs": {
+    "geo": { "deadline": "2026-12-14", "windowStart": "2026-12-08", "windowEnd": "2026-12-14", "assigneeId": "linh" },
+    "esl": { "deadline": "2026-12-10", "windowStart": "2026-12-01", "windowEnd": "2026-12-04", "assigneeId": "you" },
+    "lit": { "deadline": "2026-12-09", "windowStart": "2026-12-05", "windowEnd": "2026-12-09", "assigneeId": "minh" }
+  }
+}

@@ -11,7 +11,8 @@
     "dev": "pnpm -r --parallel --filter @phrenia/api --filter @phrenia/web dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "scenario": "pnpm --filter @phrenia/planning-engine scenario"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

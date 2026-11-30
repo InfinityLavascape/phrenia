@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Activity</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;padding:1px 8px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.dim{color:#6a6a78}.sec{color:#6a6a78;margin:26px 0 10px}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:14px 18px}
+.lit{color:#1f6f9b}.esl{color:#a8501c}.geo{color:#6a4aa5}.mat{color:#2d7a4d}.ok{color:#2d7a4d}.bad{color:#a8501c}
+.chk{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1px solid #c9c9d6;border-radius:4px;background:#fff;margin:0;flex:none}
+.chip{display:inline-block;font-size:12px;padding:0 7px;border-radius:4px;background:#eef0fa;color:#3a3a48;margin-right:8px}
+.lr{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;font-size:12px}
+.gt{position:relative;height:30px;background-image:linear-gradient(to right,#efeff6 1px,transparent 1px);background-size:7.1429% 100%}
+.mb{position:absolute;top:4px;height:22px;box-sizing:border-box;border:1px solid;border-radius:4px;padding:0 8px;font-size:12px;line-height:20px;white-space:nowrap}
+.bg{background:#efeaf8;border-color:#cbbde8;color:#6a4aa5}.bm{background:#e8f3ec;border-color:#b4d8c1;color:#2d7a4d}.be{background:#fbefe6;border-color:#eec3a5;color:#a8501c}.bl{background:#e7f1f8;border-color:#a9cbe2;color:#1f6f9b}
+.msg{display:grid;grid-template-columns:18px 130px minmax(0,1fr) 64px;gap:14px;align-items:center;padding:8px 14px;border-bottom:1px solid #e6e6ee;font-size:12px;background:#fcfcff}
+.msg:hover{background:#f1f1fa}
+.msg .s{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.u{font-weight:500}.r{text-align:right}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}.chk:checked{background:#1b1b24;box-shadow:inset 0 0 0 3px #fff}.ph button{min-height:24px;padding:2px 10px!important}</style></helmet>
+<div class="ph" style="min-height:940px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab" href="#">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab on" href="#" aria-current="page">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a><button type="button" aria-label="help">?</button></div>
+<div style="display:grid;grid-template-columns:190px minmax(0,1fr);gap:40px;margin-top:30px">
+<div style="font-size:12px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;padding:5px 10px;border-radius:5px;background:#e9e9f5"><span class="u" style="flex:1">all activity</span><span>6</span></div>
+<div style="display:flex;padding:5px 10px"><span style="flex:1">plan changes</span><span class="dim">2</span></div>
+<div style="display:flex;padding:5px 10px"><span style="flex:1">evidence</span><span class="dim">3</span></div>
+<div style="display:flex;padding:5px 10px"><span style="flex:1">integrations</span><span class="dim">1</span></div>
+<div style="display:flex;padding:5px 10px"><span style="flex:1">members</span></div>
+</div>
+<div class="dim" style="margin:26px 10px 8px;font-size:12px">connections</div>
+<div style="line-height:2;padding:0 10px"><div>google docs <span class="ok">· on</span></div><div>wakatime <span class="ok">· on</span></div><div>canvas <span class="bad">· reauth</span></div><div>calendar <span class="dim">· off</span></div></div>
+</div>
+
+<div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+<input type="text" aria-label="Search activity" placeholder="search activity" style="flex:1;box-sizing:border-box;font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24">
+</div>
+<div style="display:flex;align-items:center;gap:14px;padding:6px 14px;font-size:12px;border:1px solid #d9d9e4;border-bottom:0;border-radius:8px 8px 0 0;background:#f4f4fa">
+<input class="chk" type="checkbox" aria-label="Select all"><button type="button">mark read</button><button type="button">refresh</button><span style="flex:1"></span><span class="dim">1-12 of 41</span></div>
+<div style="border:1px solid #d9d9e4;border-radius:0 0 8px 8px;overflow:hidden">
+<div class="msg" style="background:#fbefe6"><input class="chk" type="checkbox" aria-label="Select"><span class="u s bad">canvas</span><span class="s"><span class="chip" style="background:#f6d9c6">needs you</span><span class="u">connection needs reauthorization</span><span class="dim"> — sync paused, 12 assignments unchanged</span></span><span class="r u">08:12</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="u s">you</span><span class="s"><span class="chip">plan</span><span class="u">moved geo exam thesis +3d</span><span class="dim"> — exam-week · commit f09b · deadline unchanged</span></span><span class="r u">09:12</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="u s">docs</span><span class="s"><span class="chip">evidence</span><span class="u">lit worksheet edited 3 times</span><span class="dim"> — last edit 07:40</span></span><span class="r u">07:40</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="u s">canvas</span><span class="s"><span class="chip">sync</span><span class="u">calc quiz 4 deadline changed</span><span class="dim"> — dec 3 → dec 4 · your value kept</span></span><span class="r u">07:12</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="u s">linh</span><span class="s"><span class="chip">plan</span><span class="u">merged split-geo into main</span><span class="dim"> — 2 tasks, no conflicts</span></span><span class="r u">25 nov</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="u s">pomodoro</span><span class="s"><span class="chip">evidence</span><span class="u">session completed on lit worksheet</span><span class="dim"> — 25 min</span></span><span class="r u">25 nov</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="s">wakatime</span><span class="s"><span class="chip">evidence</span>1h 40m of coding in geo-thesis<span class="dim"> — attached to geo exam thesis</span></span><span class="r dim">25 nov</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="s">you</span><span class="s"><span class="chip">members</span>made minh an editor<span class="dim"> — term project</span></span><span class="r dim">25 nov</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="s">you</span><span class="s"><span class="chip">evidence</span>note on geo outline<span class="dim"> — sent draft to teacher · typed by hand</span></span><span class="r dim">24 nov</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="s">you</span><span class="s"><span class="chip">plan</span>branch exam-week created<span class="dim"> — from main c7e2</span></span><span class="r dim">24 nov</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="s">canvas</span><span class="s"><span class="chip">sync</span>12 assignments imported<span class="dim"> — 3 courses · 0 duplicates</span></span><span class="r dim">20 nov</span></div>
+<div class="msg"><input class="chk" type="checkbox" aria-label="Select"><span class="s">docs</span><span class="s"><span class="chip">integrations</span>linked lit worksheet document<span class="dim"> — google docs</span></span><span class="r dim">19 nov</span></div>
+</div>
+<div class="dim" style="font-size:12px;margin-top:10px">bold = unread · tag shows where evidence came from: pomodoro, an integration, or typed by hand</div>
+</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

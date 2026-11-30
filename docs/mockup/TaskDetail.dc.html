@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phrenia — Task detail</title><script src="./support.js"></script></head><body><x-dc><helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;min-height:24px;padding:2px 10px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}
+.dim{color:#6a6a78}.sec{color:#6a6a78;margin:28px 0 10px}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}.tab:hover{color:#1b1b24}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}
+.box{border:1px solid #d9d9e4;border-radius:8px;background:#fcfcff;padding:14px 18px}
+.lit{color:#1f6f9b}.esl{color:#a8501c}.geo{color:#6a4aa5}.mat{color:#2d7a4d}.ok{color:#2d7a4d}.bad{color:#a8501c}
+.chk{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1px solid #c9c9d6;border-radius:5px;background:#fff;margin:0;flex:none}
+.chk:checked{background:#1b1b24;box-shadow:inset 0 0 0 3px #fff}
+.chip{display:inline-block;font-size:12px;padding:0 7px;border-radius:4px;background:#eef0fa;color:#3a3a48;margin-right:8px}
+.row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #e6e6ee;font-size:13px}
+.kv{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid #e6e6ee;font-size:13px}
+.st{display:flex;gap:6px;flex-wrap:wrap}
+.st button[aria-pressed=true]{background:#1b1b24;color:#fff}
+.pb{height:3px;background:#ececf5;border-radius:2px;margin-top:8px}.pb i{display:block;height:3px;background:#1b1b24;border-radius:2px}
+.lr{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;font-size:12px}
+.dt{position:relative;height:30px;background-image:linear-gradient(to right,#efeff6 1px,transparent 1px);background-size:14.2857% 100%}
+.mb{position:absolute;top:4px;height:22px;box-sizing:border-box;border:1px solid;border-radius:4px;padding:0 8px;font-size:12px;line-height:20px;white-space:nowrap}
+.bg{background:#efeaf8;border-color:#cbbde8;color:#6a4aa5}.bm{background:#e8f3ec;border-color:#b4d8c1;color:#2d7a4d}.bl{background:#e7f1f8;border-color:#a9cbe2;color:#1f6f9b}.gr{background:#f1f1f7;border-color:#d9d9e4;color:#6a6a78}
+.dl{position:absolute;top:11px;width:8px;height:8px;margin-left:-4px;background:#1b1b24;transform:rotate(45deg)}
+.me{font-size:11px}
+.who{font-size:12px;color:#6a6a78;margin-bottom:4px}
+</style></helmet>
+<div class="ph" style="min-height:940px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><span style="font-weight:500">phrenia</span><span class="dim">/ term project</span><span style="flex:1"></span>
+<a class="tab" href="#">timeline</a><a class="tab" href="#">kanban</a><a class="tab" href="#">backlog</a><a class="tab" href="#">sprints</a><a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a><button type="button" aria-label="help">?</button></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:64px;margin-top:26px">
+<div>
+<div style="display:flex;align-items:center;gap:12px"><button type="button">← kanban</button><span style="flex:1"></span><button type="button">ask ai</button><button type="button">more</button></div>
+<div style="font-size:26px;font-weight:500;margin-top:22px;line-height:1.25">lit worksheet</div>
+<div style="display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap"><span class="lit">lit</span><span class="dim">·</span><span class="dim">from canvas · literature 10</span></div>
+<div class="st" role="group" aria-label="Status" style="margin-top:16px"><button type="button" aria-pressed="false">backlog</button><button type="button" aria-pressed="false">planned</button><button type="button" aria-pressed="true">in progress</button><button type="button" aria-pressed="false">review</button><button type="button" aria-pressed="false">done</button></div>
+<div class="dim" style="font-size:12px;margin-top:6px">status is shared by every branch</div>
+<div style="margin-top:22px;max-width:620px">finish the entire worksheet: three poems, four sections, then proofread before submitting.</div>
+
+<div class="sec" style="display:flex;align-items:baseline;gap:12px"><span>subtasks</span><span style="color:#1b1b24">2 of 4</span><span style="flex:1"></span></div>
+<div class="pb" style="margin:0 0 8px"><i style="width:50%"></i></div>
+<div class="row"><input class="chk" type="checkbox" checked="" aria-label="read the three poems"><span class="dim" style="flex:1;text-decoration:line-through">read the three poems</span><span class="dim">30m</span></div>
+<div class="row"><input class="chk" type="checkbox" checked="" aria-label="sections 1 and 2"><span class="dim" style="flex:1;text-decoration:line-through">sections 1 and 2</span><span class="dim">1h</span></div>
+<div class="row"><input class="chk" type="checkbox" aria-label="section 3"><span style="flex:1">section 3</span><span class="dim">45m</span><span class="dim">@you</span></div>
+<div class="row"><input class="chk" type="checkbox" aria-label="proofread"><span style="flex:1">proofread</span><span class="dim">45m</span><span class="dim">@you</span></div>
+<input type="text" aria-label="Add a subtask" placeholder="add a subtask and hit enter..." style="margin-top:12px;width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24">
+<div class="dim" style="font-size:12px;margin-top:8px">progress counts finished subtasks only. 1h 15m of focus does not change it.</div>
+
+<div class="sec">evidence</div>
+<input type="text" aria-label="Add a progress note" placeholder="add a note about what you did..." style="width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24">
+<div style="margin-top:6px">
+<div class="row"><span class="dim" style="width:64px">today</span><span class="chip">via docs</span><span style="flex:1">edited 3 times <span class="dim">· last edit 07:40</span></span></div>
+<div class="row"><span class="dim" style="width:64px">25 nov</span><span class="chip">pomodoro</span><span style="flex:1">25 min, completed <span class="dim">· "section 2 finished"</span></span></div>
+<div class="row"><span class="dim" style="width:64px">25 nov</span><span class="chip">pomodoro</span><span style="flex:1">25 min, interrupted at 14 min</span></div>
+<div class="row"><span class="dim" style="width:64px">24 nov</span><span class="chip">manual</span><span style="flex:1">asked teacher about question 7</span></div>
+<div class="row"><span class="dim" style="width:64px">19 nov</span><span class="chip">via docs</span><span style="flex:1">linked document "lit worksheet"</span></div>
+</div>
+<div class="dim" style="font-size:12px;margin-top:8px">evidence shows activity. it does not mean the work is finished.</div>
+
+<div class="sec">plan history</div>
+<div class="row"><span class="chip" style="background:#ececf5">main</span><span style="flex:1">priority p2 → p1</span><span class="dim">b93d · 25 nov</span></div>
+<div class="row"><span class="chip" style="background:#efeaf8">exam-week</span><span style="flex:1">assignee @you → @minh</span><span class="dim">uncommitted</span></div>
+</div>
+
+<div>
+<div class="sec" style="margin-top:56px">time <span style="font-size:12px">· three different things</span></div>
+<div class="kv"><span class="dim">deadline</span><span>fri 27 nov <span class="dim">· date only</span></span></div>
+<div class="kv"><span class="dim">planned window</span><span>26 nov — 27 nov</span></div>
+<div class="kv"><span class="dim">planned duration</span><span>3h of focus</span></div>
+<div class="kv"><span class="dim">focus so far</span><span>1h 15m <span class="dim">· 3 sessions</span><div class="pb" style="margin-top:6px"><i style="width:42%"></i></div></span></div>
+<div class="kv"><span class="dim">story points</span><span>3 <span class="dim">· separate from hours</span></span></div>
+
+<div class="sec">people</div>
+<div class="kv"><span class="dim">owner</span><span>@you</span></div>
+<div class="kv"><span class="dim">also on it</span><span class="dim">nobody</span></div>
+<div class="kv"><span class="dim">priority</span><span>p1 &nbsp;<label style="font-size:12px;cursor:pointer"><input type="checkbox" checked="" style="accent-color:#1b1b24;margin:0 6px 0 8px">locked</label><div class="dim" style="font-size:12px">ai will not suggest a change</div></span></div>
+
+<div class="sec">plan</div>
+<div class="kv"><span class="dim">in branches</span><span>main, exam-week</span></div>
+<div class="kv"><span class="dim">depends on</span><span class="dim">nothing</span></div>
+<div class="kv"><span class="dim">blocks</span><span class="dim">nothing</span></div>
+
+<div class="sec">linked</div>
+<div class="kv"><span class="dim">google doc</span><span>lit worksheet <button type="button" style="margin-left:6px">open</button></span></div>
+<div class="kv"><span class="dim">coding time</span><span class="dim">none tracked</span></div>
+<div class="kv"><span class="dim">canvas</span><span>assignment · due fri 27 nov<div class="dim" style="font-size:12px">source unchanged since last sync</div></span></div>
+</div>
+</div>
+</div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

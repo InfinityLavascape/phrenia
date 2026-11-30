@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phrenia — Timeline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;color:#1b1b24;font-size:13px;line-height:1.5}
+.ph button{font-family:inherit;font-size:12px;color:#3a3a48;background:#ececf5;border:0;border-radius:4px;padding:1px 8px;cursor:pointer}
+.ph button:hover{background:#dfdfee}
+.dim{color:#6a6a78}
+.sec{color:#6a6a78;margin:26px 0 10px}
+.tab{color:#6a6a78;text-decoration:none;padding:2px 0}
+.tab:hover{color:#1b1b24}
+.lane{display:grid;grid-template-columns:190px 1fr;border-top:1px solid #e6e6ee}
+.track{position:relative;height:76px;background-image:linear-gradient(to right,#efeff6 1px,transparent 1px);background-size:4.1667% 100%}
+.bar{position:absolute;height:28px;box-sizing:border-box;border:1px solid;border-radius:4px;padding:0 8px;font-size:12px;line-height:26px;white-space:nowrap;overflow:visible}
+.r1{top:8px}.r2{top:40px}
+.lit{background:#e7f1f8;border-color:#a9cbe2;color:#1f6f9b}
+.esl{background:#fbefe6;border-color:#eec3a5;color:#a8501c}
+.geo{background:#efeaf8;border-color:#cbbde8;color:#6a4aa5}
+.mat{background:#e8f3ec;border-color:#b4d8c1;color:#2d7a4d}
+.dl{position:absolute;right:-5px;top:9px;width:8px;height:8px;background:#1b1b24;transform:rotate(45deg)}
+.ghost{opacity:.4}
+.new{border-style:dashed}
+.chk{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:1px solid #c9c9d6;border-radius:5px;background:#fff;margin:0;flex:none}
+.row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #e6e6ee}
+.row .t{flex:1}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px}
+.x{font-size:12px}
+.box{border:1px solid #d9d9e4;border-radius:8px;padding:16px 20px;background:#fcfcff}
+.log div{color:#6a6a78;padding-left:14px}
+.log .d{color:#1b1b24;padding-left:0;margin-top:8px}
+.on{color:#1b1b24;border-bottom:1px solid #1b1b24}.ph :focus-visible{outline:2px solid #1b1b24;outline-offset:2px}.chk:checked{background:#1b1b24;box-shadow:inset 0 0 0 3px #fff}.ph button{min-height:24px;padding:2px 10px!important}.ghost{opacity:1!important;background:#f1f1f7!important;border-color:#d9d9e4!important;color:#6a6a78!important}</style>
+</helmet>
+<div class="ph" style="min-height:940px;box-sizing:border-box;padding:28px 48px 48px;background:linear-gradient(180deg,#fafafe 0%,#f6f6fb 100%);max-width:1280px;margin:0 auto">
+
+<div role="navigation" aria-label="Project" style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap">
+<span style="font-weight:500">phrenia</span>
+<span class="dim">/ term project</span>
+<span style="flex:1"></span>
+<a class="tab on" href="#" aria-current="page">timeline</a>
+<a class="tab" href="#">kanban</a>
+<a class="tab" href="#">backlog</a>
+<a class="tab" href="#">sprints</a>
+<a class="tab" href="#">pomodoro</a><a class="tab" href="#">activity</a><a class="tab" href="#">integrations</a><a class="tab" href="#">members</a><a class="tab" href="#">settings</a>
+<button type="button" aria-label="help">?</button>
+</div>
+
+<div style="margin-top:22px">
+<input type="text" aria-label="Add a task" placeholder="type a task and hit enter... (Tab autocompletes @assignee)" style="width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:10px 12px;border:1px solid #c9c9d6;border-radius:6px;background:#fff;color:#1b1b24">
+<div class="dim" style="margin-top:8px;font-size:12px">@assignee &nbsp; #fri &nbsp; #12/14 &nbsp; ~3h &nbsp; !p1 &nbsp; -&nbsp; e.g. "write intro @linh ~2h #12/08"</div>
+</div>
+
+<div style="display:flex;align-items:center;gap:12px;margin-top:30px;flex-wrap:wrap">
+<span class="dim">timeline</span>
+<span style="flex:1"></span>
+<span class="dim" style="font-size:12px">25 nov — 19 dec &nbsp;·&nbsp; today thu 26 nov</span>
+<button type="button">- zoom +</button>
+<button type="button">+ branch</button><button type="button">ask ai</button>
+</div>
+
+<div style="margin-top:12px">
+<div class="lane" style="border-top:0">
+<div></div>
+<div style="position:relative;height:22px;font-size:12px;color:#6a6a78">
+<span style="position:absolute;left:0">nov 25</span>
+<span style="position:absolute;left:16.67%">nov 29</span>
+<span style="position:absolute;left:33.33%">dec 3</span>
+<span style="position:absolute;left:50%">dec 7</span>
+<span style="position:absolute;left:66.67%">dec 11</span>
+<span style="position:absolute;left:83.33%">dec 15</span>
+</div>
+</div>
+
+<div class="lane">
+<div style="padding:10px 12px 0 0">
+<div><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#1b1b24;margin-right:8px"></span>main</div>
+<div class="dim" style="font-size:12px;padding-left:16px">head a41f · 12 commits</div>
+</div>
+<div class="track">
+<div style="position:absolute;left:4.17%;top:0;bottom:0;border-left:1px solid #1b1b24"></div>
+<div class="bar lit r1" style="left:4.17%;width:8.33%">lit worksheet<span class="dl"></span></div>
+<div class="bar geo r1" style="left:37.5%;width:41.67%">geo exam thesis<span class="dl"></span></div>
+<div class="bar esl r2" style="left:8.33%;width:16.67%">esl challenge 5<span class="dl"></span></div>
+</div>
+</div>
+
+<div class="lane">
+<div style="padding:10px 12px 0 0">
+<div><span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #1b1b24;margin-right:8px;box-sizing:border-box"></span>exam-week</div>
+<div class="dim" style="font-size:12px;padding-left:16px">draft · 5 changes · 3 commits</div>
+</div>
+<div class="track">
+<div style="position:absolute;left:4.17%;top:0;bottom:0;border-left:1px solid #1b1b24"></div>
+<div class="bar lit r1 ghost" style="left:4.17%;width:8.33%">lit worksheet</div>
+<div class="bar esl r2 ghost" style="left:8.33%;width:16.67%">esl challenge 5</div>
+<div class="bar geo r1" style="left:50%;width:41.67%">geo exam thesis · moved +3d<span class="dl"></span></div>
+<div class="bar mat r2 new" style="left:29.17%;width:20.83%">+ calc revision · 4h</div>
+</div>
+</div>
+
+<div class="lane" style="border-bottom:1px solid #e6e6ee">
+<div style="padding:10px 12px 0 0">
+<div class="dim"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #6a6a78;margin-right:8px;box-sizing:border-box"></span>split-geo</div>
+<div class="dim" style="font-size:12px;padding-left:16px">merged 24 nov</div>
+</div>
+<div class="track">
+<div style="position:absolute;left:4.17%;top:0;bottom:0;border-left:1px solid #1b1b24"></div>
+<div class="bar geo r1 ghost" style="left:37.5%;width:20.83%">geo: research</div>
+<div class="bar geo r2 ghost" style="left:58.33%;width:20.83%">geo: write up</div>
+</div>
+</div>
+</div>
+
+<div class="box" style="margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px">
+<span class="dim">exam-week → main</span>
+<span style="flex:1;min-width:240px">2 conflicts: <span style="color:#6a4aa5">geo exam thesis</span> deadline (dec 14 vs dec 17) and poster draft (edited vs removed)</span>
+<button type="button">compare</button>
+<button type="button">resolve + merge</button>
+</div>
+
+<div class="box" style="margin-top:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;background:transparent;border-style:dashed">
+<span class="dim">ai</span>
+<span style="flex:1;min-width:240px">calc revision: ~4h focus, estimate from your description only (low confidence). suggests spreading over 4 days.</span>
+<button type="button">accept</button>
+<button type="button">modify</button>
+<button type="button">reject</button>
+</div>
+
+<div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;margin-top:8px">
+<div>
+<div class="sec">today (1)</div>
+<div class="row"><input class="chk" type="checkbox" aria-label="done: lit worksheet"><span class="t">lit worksheet</span><span class="meta"><span style="color:#1f6f9b">lit</span><span class="dim">·</span><span class="dim">fri 27 nov</span><button class="x" type="button">x</button></span></div>
+
+<div class="sec">this week (2)</div>
+<div class="row"><input class="chk" type="checkbox" aria-label="done: esl challenge 5"><span class="t">esl challenge 5</span><span class="meta"><span style="color:#a8501c">esl</span><span class="dim">·</span><span class="dim">tue 1 dec</span><button class="x" type="button">x</button></span></div>
+<div class="row"><input class="chk" type="checkbox" aria-label="done: calc revision"><span class="t">calc revision <span class="dim">(not in main)</span></span><span class="meta"><span style="color:#2d7a4d">calc</span><span class="dim">·</span><span class="dim">sun 6 dec</span><button class="x" type="button">x</button></span></div>
+
+<div class="sec">backlog (1)</div>
+<div class="row"><input class="chk" type="checkbox" aria-label="done: geography reading"><span class="t">geography reading</span><span class="meta"><span style="color:#6a4aa5">geo</span><span class="dim">·</span><span class="dim">unplanned</span><button class="x" type="button">x</button></span></div>
+</div>
+
+<div>
+<div class="sec">log</div>
+<div class="box log" style="font-size:12px">
+<div class="d">26 nov</div>
+<div>commit exam-week: moved geo exam thesis +3d</div>
+<div>note: lit worksheet — 2 of 4 sections done</div>
+<div class="d">25 nov</div>
+<div>pomodoro: lit worksheet, 25 min, completed</div>
+<div>merged split-geo into main</div>
+<div>done: history exam thesis</div>
+<div class="d">19 nov</div>
+<div>linked doc: lit worksheet (google docs)</div>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

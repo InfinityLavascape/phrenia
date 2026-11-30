@@ -1,22 +1,38 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createDevDb, schema } from "./index";
+import { createDb, schema, type DbHandle } from "./index";
 
-describe("in-process Postgres (PGlite) with Drizzle", () => {
-  let ctx: Awaited<ReturnType<typeof createDevDb>>;
-  beforeAll(async () => { ctx = await createDevDb(); });
-  afterAll(async () => { await ctx.client.close(); });
+describe("database", () => {
+  let h: DbHandle;
+  beforeAll(async () => { h = await createDb(); });
+  afterAll(async () => { await h.close(); });
 
-  it("stores and reads a project and a task with jsonb plan data", async () => {
-    const { db } = ctx;
-    await db.insert(schema.projects).values({ id: "p1", name: "term project" });
-    await db.insert(schema.tasks).values({ id: "t1", projectId: "p1", title: "lit worksheet", plan: { deadline: "2026-11-27", inPlan: true } });
-    const rows = await db.select().from(schema.tasks).where(eq(schema.tasks.projectId, "p1"));
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.plan).toEqual({ deadline: "2026-11-27", inPlan: true });
+  it("creates every table through migrations", async () => {
+    const r = await h.db.execute(sql`select table_name from information_schema.tables where table_schema = 'public' order by 1`);
+    const names = (r.rows as { table_name: string }[]).map((x) => x.table_name);
+    expect(names).toEqual(expect.arrayContaining([
+      "user", "session", "account", "verification", "workspaces", "workspace_members", "projects",
+      "tasks", "task_plan_versions", "commits", "branches",
+    ]));
   });
-  it("enforces the project foreign key like real Postgres", async () => {
-    const { db } = ctx;
-    await expect(db.insert(schema.tasks).values({ id: "t2", projectId: "missing", title: "x" })).rejects.toThrow();
+  it("applying migrations a second time changes nothing", async () => {
+    const client = new PGlite();
+    const db = drizzle(client, { schema });
+    const folder = fileURLToPath(new URL("../../drizzle", import.meta.url));
+    await migrate(db, { migrationsFolder: folder });
+    await expect(migrate(db, { migrationsFolder: folder })).resolves.not.toThrow();
+    await client.close();
+  });
+  it("enforces foreign keys like real Postgres", async () => {
+    await expect(h.db.insert(schema.projects).values({ id: "p", workspaceId: "missing", name: "x", createdBy: "nobody" })).rejects.toThrow();
+  });
+  it("rejects a duplicate email", async () => {
+    await h.db.insert(schema.user).values({ id: "u1", name: "a", email: "dup@example.test" });
+    await expect(h.db.insert(schema.user).values({ id: "u2", name: "b", email: "dup@example.test" })).rejects.toThrow();
+    expect(await h.db.select().from(schema.user).where(eq(schema.user.id, "u1"))).toHaveLength(1);
   });
 });
