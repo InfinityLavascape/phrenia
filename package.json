@@ -8,11 +8,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel --filter @phrenia/api --filter @phrenia/web dev",
-    "build": "pnpm -r build",
-    "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck",
-    "scenario": "pnpm --filter @phrenia/planning-engine scenario"
+    "dev": "corepack pnpm -r --parallel --filter @phrenia/api --filter @phrenia/web dev",
+    "build": "corepack pnpm -r build",
+    "test": "corepack pnpm -r --workspace-concurrency=1 test --maxWorkers=1",
+    "typecheck": "corepack pnpm -r typecheck",
+    "scenario": "corepack pnpm --filter @phrenia/planning-engine scenario"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

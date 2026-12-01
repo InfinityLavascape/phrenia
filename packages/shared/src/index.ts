@@ -240,3 +240,192 @@ export type MergeInput = z.infer<typeof MergeInput>;
 
 export const MergeResultDto = z.object({ commit: CommitDto, plan: PlanDto, source: BranchDto });
 export type MergeResultDto = z.infer<typeof MergeResultDto>;
+
+// ---------- Step 5: execution ----------
+export const TaskExecutionDto = z.object({
+  taskId: z.string(),
+  status: TaskStatus,
+  version: z.number().int(),
+  updatedAt: z.string(),
+});
+export type TaskExecutionDto = z.infer<typeof TaskExecutionDto>;
+export const UpdateTaskStatus = z.object({ status: TaskStatus });
+export type UpdateTaskStatus = z.infer<typeof UpdateTaskStatus>;
+
+export const SubtaskDto = z.object({
+  id: z.string(),
+  taskId: z.string(),
+  title: z.string(),
+  completed: z.boolean(),
+  estimatedMinutes: z.number().int().nullable(),
+  assigneeId: z.string().nullable(),
+  sort: z.number().int(),
+  version: z.number().int(),
+  createdAt: z.string(),
+});
+export type SubtaskDto = z.infer<typeof SubtaskDto>;
+export const CreateSubtask = z.object({
+  title: z.string().trim().min(1).max(120),
+  estimatedMinutes: z.number().int().min(0).max(10_000).nullable().optional(),
+});
+export type CreateSubtask = z.infer<typeof CreateSubtask>;
+export const UpdateSubtask = z.object({
+  title: z.string().trim().min(1).max(120).optional(),
+  completed: z.boolean().optional(),
+  estimatedMinutes: z.number().int().min(0).max(10_000).nullable().optional(),
+}).refine((v) => Object.keys(v).length > 0, "Nothing to update");
+export type UpdateSubtask = z.infer<typeof UpdateSubtask>;
+
+export const PomodoroSessionDto = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  taskId: z.string(),
+  subtaskId: z.string().nullable(),
+  state: z.enum(["running", "paused", "completed", "cancelled"]),
+  phase: z.enum(["work", "break"]),
+  durationSeconds: z.number().int(),
+  elapsedSeconds: z.number().int(),
+  remainingSeconds: z.number().int(),
+  startedAt: z.string(),
+  pausedAt: z.string().nullable(),
+  completedAt: z.string().nullable(),
+  version: z.number().int(),
+  createdAt: z.string(),
+});
+export type PomodoroSessionDto = z.infer<typeof PomodoroSessionDto>;
+export const StartPomodoro = z.object({
+  taskId: z.string(),
+  subtaskId: z.string().nullable().optional(),
+  phase: z.enum(["work", "break"]).default("work"),
+  durationSeconds: z.number().int().min(60).max(7_200).default(1500),
+});
+export type StartPomodoro = z.infer<typeof StartPomodoro>;
+export const PomodoroAction = z.object({
+  note: z.string().trim().max(500).optional(),
+  version: z.number().int().optional(),
+});
+export type PomodoroAction = z.infer<typeof PomodoroAction>;
+
+export const EvidenceDto = z.object({
+  id: z.string(),
+  taskId: z.string(),
+  kind: z.enum(["manual", "pomodoro", "docs", "wakatime", "canvas"]),
+  text: z.string(),
+  occurredAt: z.string(),
+  undoable: z.boolean(),
+  createdBy: z.string(),
+  createdAt: z.string(),
+});
+export type EvidenceDto = z.infer<typeof EvidenceDto>;
+export const AddEvidence = z.object({ text: z.string().trim().min(1).max(2_000) });
+export type AddEvidence = z.infer<typeof AddEvidence>;
+
+export const ActivityDto = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  kind: z.enum(["plan", "evidence", "integration", "members", "pomodoro"]),
+  source: z.string(),
+  title: z.string(),
+  detail: z.string().nullable(),
+  unread: z.boolean(),
+  occurredAt: z.string(),
+});
+export type ActivityDto = z.infer<typeof ActivityDto>;
+export const ActivityPageDto = z.object({
+  items: z.array(ActivityDto),
+  nextCursor: z.string().nullable(),
+});
+
+// ---------- Step 7: integrations ----------
+export const IntegrationProvider = z.enum(["canvas", "google-docs", "wakatime"]);
+export type IntegrationProvider = z.infer<typeof IntegrationProvider>;
+export const IntegrationStatus = z.enum(["connected", "disconnected", "needs_reauthorization", "error"]);
+export type IntegrationStatus = z.infer<typeof IntegrationStatus>;
+export const IntegrationConnectionDto = z.object({
+  provider: IntegrationProvider,
+  status: IntegrationStatus,
+  configured: z.boolean(),
+  lastSyncAt: z.string().nullable(),
+  lastError: z.string().nullable(),
+  version: z.number().int().nullable(),
+  settings: z.record(z.string(), z.unknown()),
+});
+export type IntegrationConnectionDto = z.infer<typeof IntegrationConnectionDto>;
+export const CanvasCourseDto = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  workflowState: z.string().nullable(),
+});
+export type CanvasCourseDto = z.infer<typeof CanvasCourseDto>;
+export const CanvasSettingsInput = z.object({
+  selectedCourseIds: z.array(z.number().int().positive()).max(100),
+  deadlineRule: z.enum(["ask", "keep_mine", "use_canvas"]),
+});
+export type CanvasSettingsInput = z.infer<typeof CanvasSettingsInput>;
+
+// ---------- Step 6: collaboration ----------
+export const MemberDto = z.object({
+  userId: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: Role,
+  version: z.number().int(),
+  createdAt: z.string(),
+});
+export type MemberDto = z.infer<typeof MemberDto>;
+
+export const UpdateMemberRole = z.object({ role: z.enum(["editor", "viewer"]) });
+export type UpdateMemberRole = z.infer<typeof UpdateMemberRole>;
+
+export const CreateInvite = z.object({
+  email: z.string().trim().email("Enter a valid email address").max(254),
+  role: z.enum(["editor", "viewer"]).default("editor"),
+});
+export type CreateInvite = z.infer<typeof CreateInvite>;
+
+export const InviteDto = z.object({
+  id: z.string(),
+  workspaceId: z.string(),
+  email: z.string(),
+  role: z.enum(["editor", "viewer"]),
+  status: z.enum(["pending", "accepted", "cancelled", "expired"]),
+  expiresAt: z.string(),
+  version: z.number().int(),
+  createdAt: z.string(),
+});
+export type InviteDto = z.infer<typeof InviteDto>;
+
+export const TransferOwnership = z.object({ userId: z.string() });
+export type TransferOwnership = z.infer<typeof TransferOwnership>;
+
+export const ProjectAccessDto = z.object({
+  projectId: z.string(),
+  userId: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: Role,
+  version: z.number().int(),
+  allowed: z.boolean().optional(),
+});
+export type ProjectAccessDto = z.infer<typeof ProjectAccessDto>;
+
+export const UpdateProjectAccess = z.object({
+  userId: z.string(),
+  allowed: z.boolean(),
+  version: z.number().int().optional(),
+});
+export type UpdateProjectAccess = z.infer<typeof UpdateProjectAccess>;
+
+export const AuditLogDto = z.object({
+  id: z.string(),
+  projectId: z.string().nullable(),
+  workspaceId: z.string(),
+  actorId: z.string(),
+  actorName: z.string(),
+  action: z.string(),
+  target: z.string(),
+  before: z.record(z.string(), z.unknown()).nullable(),
+  after: z.record(z.string(), z.unknown()).nullable(),
+  createdAt: z.string(),
+});
+export type AuditLogDto = z.infer<typeof AuditLogDto>;

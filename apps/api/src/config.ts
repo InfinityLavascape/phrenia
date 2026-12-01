@@ -1,12 +1,17 @@
 export interface Config {
   port: number;
-  /** Address people use in the browser. Sign-in cookies and OAuth callbacks are built from it. */
+  /** Address people use in the browser for redirects and trusted origins. */
   publicUrl: string;
+  apiUrl: string;
   databaseUrl?: string;
   /** Folder for the in-process development database. Empty means in memory. */
   devDbDir?: string;
   authSecret: string;
   google?: { clientId: string; clientSecret: string };
+  canvas?: { instanceUrl: string; clientId: string; clientSecret: string };
+  integrationEncryptionKey?: string;
+  integrationEncryptionKeyId: string;
+  integrationEncryptionKeyRing: Record<string, string>;
   production: boolean;
 }
 
@@ -18,13 +23,40 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   if (production && authSecret.length < 32) throw new Error("BETTER_AUTH_SECRET must be set (32+ characters) in production");
   const googleId = env.GOOGLE_CLIENT_ID;
   const googleSecret = env.GOOGLE_CLIENT_SECRET;
+  const port = Number(env.PORT ?? 8787);
+  const canvasInstanceUrl = env.CANVAS_INSTANCE_URL;
+  const canvasClientId = env.CANVAS_CLIENT_ID;
+  const canvasClientSecret = env.CANVAS_CLIENT_SECRET;
+  const integrationEncryptionKeyId = env.INTEGRATION_ENCRYPTION_KEY_ID ?? "local-v1";
+  const parsedKeyRing: unknown = env.INTEGRATION_ENCRYPTION_KEYRING
+    ? JSON.parse(env.INTEGRATION_ENCRYPTION_KEYRING)
+    : {};
+  if (!parsedKeyRing || typeof parsedKeyRing !== "object" || Array.isArray(parsedKeyRing)) {
+    throw new Error("INTEGRATION_ENCRYPTION_KEYRING must be a JSON object of key IDs and keys");
+  }
+  const integrationEncryptionKeyRing = parsedKeyRing as Record<string, string>;
+  if (env.INTEGRATION_ENCRYPTION_KEY) {
+    integrationEncryptionKeyRing[integrationEncryptionKeyId] = env.INTEGRATION_ENCRYPTION_KEY;
+  }
+  for (const [keyId, key] of Object.entries(integrationEncryptionKeyRing)) {
+    if (!keyId.trim() || !/^[\da-f]{64}$/i.test(key)) {
+      throw new Error("Integration encryption keys must have a nonempty ID and 64 hexadecimal characters");
+    }
+  }
   return {
-    port: Number(env.PORT ?? 8787),
+    port,
     publicUrl: env.PUBLIC_URL ?? "http://localhost:5173",
+    apiUrl: env.PUBLIC_API_URL ?? `http://localhost:${port}`,
     databaseUrl: env.DATABASE_URL || undefined,
     devDbDir: env.DEV_DB_DIR ?? ".pglite",
     authSecret,
     google: googleId && googleSecret ? { clientId: googleId, clientSecret: googleSecret } : undefined,
+    canvas: canvasInstanceUrl && canvasClientId && canvasClientSecret
+      ? { instanceUrl: canvasInstanceUrl, clientId: canvasClientId, clientSecret: canvasClientSecret }
+      : undefined,
+    integrationEncryptionKey: env.INTEGRATION_ENCRYPTION_KEY,
+    integrationEncryptionKeyId,
+    integrationEncryptionKeyRing,
     production,
   };
 }

@@ -31,4 +31,12 @@ describe("can", () => {
     expect(can("editor", "merge:apply")).toBe(true);
     expect(can("viewer", "merge:apply")).toBe(false);
   });
+  it("allows all project roles to read integrations but only owners and editors to manage them", () => {
+    for (const role of ["owner", "editor", "viewer"] as const) {
+      expect(can(role, "integration:read")).toBe(true);
+    }
+    expect(can("owner", "integration:manage")).toBe(true);
+    expect(can("editor", "integration:manage")).toBe(true);
+    expect(can("viewer", "integration:manage")).toBe(false);
+  });
 });

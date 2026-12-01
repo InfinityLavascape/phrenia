@@ -95,7 +95,7 @@ export function registerPlanningRoutes(app: Hono<AppEnv>, db: Db) {
     const parsed = CommitInput.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return problem(c, 400, "Invalid commit", parsed.error.issues[0]?.message);
     try {
-      const commit = await commitChanges(db, {
+      const { commit } = await commitChanges(db, {
         projectId: found.project.id, branchId: c.req.param("bid"),
         userId: c.get("user").id, input: parsed.data,
       });

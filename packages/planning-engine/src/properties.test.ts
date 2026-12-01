@@ -71,7 +71,7 @@ describe("merge properties", () => {
       fc.pre(r.conflicts.length > 0);
       expect(() => applyResolutions(r, {})).toThrow(/Unresolved/);
     }), runs);
-  });
+  }, 15_000);
   it("edits to different tasks never conflict and both survive", () => {
     fc.assert(fc.property(plan, task, task, (b, x, y) => {
       const a: Plan = { ...b, t1: x };

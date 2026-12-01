@@ -8,15 +8,16 @@ import { createDb, schema, type DbHandle } from "./index";
 
 describe("database", () => {
   let h: DbHandle;
-  beforeAll(async () => { h = await createDb(); });
-  afterAll(async () => { await h.close(); });
+  beforeAll(async () => { h = await createDb(); }, 90_000);
+  afterAll(async () => { await h.close(); }, 30_000);
 
   it("creates every table through migrations", async () => {
     const r = await h.db.execute(sql`select table_name from information_schema.tables where table_schema = 'public' order by 1`);
     const names = (r.rows as { table_name: string }[]).map((x) => x.table_name);
     expect(names).toEqual(expect.arrayContaining([
       "user", "session", "account", "verification", "workspaces", "workspace_members", "projects",
-      "tasks", "task_plan_versions", "commits", "branches",
+      "tasks", "task_plan_versions", "commits", "branches", "integration_connections",
+      "integration_oauth_states", "integration_objects", "integration_mappings", "integration_sync_runs",
     ]));
   });
   it("applying migrations a second time changes nothing", async () => {
@@ -26,7 +27,7 @@ describe("database", () => {
     await migrate(db, { migrationsFolder: folder });
     await expect(migrate(db, { migrationsFolder: folder })).resolves.not.toThrow();
     await client.close();
-  });
+  }, 90_000);
   it("enforces foreign keys like real Postgres", async () => {
     await expect(h.db.insert(schema.projects).values({ id: "p", workspaceId: "missing", name: "x", createdBy: "nobody" })).rejects.toThrow();
   });

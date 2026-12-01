@@ -7,6 +7,9 @@ import { QuickAddProject } from "./ProjectForms";
 import SettingsPage from "./SettingsPage";
 import TimelinePage from "./TimelinePage";
 import MergePage from "./MergePage";
+import { ActivityPage, KanbanPage, PomodoroPage, TaskDetailPage } from "./ExecutionPages";
+import MembersPage from "./MembersPage";
+import IntegrationsPage from "./IntegrationsPage";
 import { useProjects } from "./queries";
 
 const STORE = "phrenia.projectId";
@@ -19,11 +22,15 @@ export default function Shell({ me }: { me: MeDto }) {
   const [mergeRoute, setMergeRoute] = useState<RegExpMatchArray | null>(() =>
     window.location.hash.match(/^#\/merge\/([^/]+)\/([^/]+)/),
   );
+  const [taskRoute, setTaskRoute] = useState<RegExpMatchArray | null>(() =>
+    window.location.hash.match(/^#\/task\/([^/]+)/),
+  );
 
   useEffect(() => {
     const onHash = () => {
       setTab(tabFromHash(window.location.hash));
       setMergeRoute(window.location.hash.match(/^#\/merge\/([^/]+)\/([^/]+)/));
+      setTaskRoute(window.location.hash.match(/^#\/task\/([^/]+)/));
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -66,6 +73,11 @@ export default function Shell({ me }: { me: MeDto }) {
             <h1 className="sr-only">merge</h1>
             <MergePage project={current} sourceId={mergeRoute[1]!} targetId={mergeRoute[2]!} />
           </>
+        ) : taskRoute ? (
+          <>
+            <h1 className="sr-only">task detail</h1>
+            <TaskDetailPage project={current} taskId={taskRoute[1]!} />
+          </>
         ) : tab === "settings" ? (
           <>
             <h1 className="sr-only">settings</h1>
@@ -74,7 +86,13 @@ export default function Shell({ me }: { me: MeDto }) {
         ) : (
           <>
             <h1 className="sr-only">{tab}</h1>
-            {tab === "timeline" ? <TimelinePage project={current} /> : <p className="dim">{current.name}: this tab arrives in a later build step.</p>}
+            {tab === "timeline" ? <TimelinePage project={current} /> :
+              tab === "kanban" ? <KanbanPage project={current} /> :
+              tab === "pomodoro" ? <PomodoroPage project={current} /> :
+              tab === "activity" ? <ActivityPage project={current} /> :
+              tab === "integrations" ? <IntegrationsPage project={current} /> :
+              tab === "members" ? <MembersPage project={current} /> :
+              <p className="dim">{current.name}: this tab arrives in a later build step.</p>}
           </>
         )}
       </main>

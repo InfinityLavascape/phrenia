@@ -8,11 +8,14 @@ import { can, type Action } from "./authz";
 import { loadProject } from "./access";
 import type { Config } from "./config";
 import type { Db } from "./db";
-import { projects, workspaceMembers, workspaces } from "./db/schema";
+import { projectAccess, projects, workspaceMembers, workspaces } from "./db/schema";
 import { uuidv7 } from "./ids";
 import { problem } from "./http";
 import { ensureMainBranch } from "./planning";
 import { registerPlanningRoutes } from "./routes-planning";
+import { registerExecutionRoutes } from "./routes-execution";
+import { registerCollaborationRoutes } from "./routes-collaboration";
+import { registerIntegrationRoutes } from "./routes-integrations";
 
 interface Deps { db: Db; auth: Auth; config: Config }
 type Env = { Variables: { user: { id: string; name: string; email: string } } };
@@ -62,10 +65,13 @@ export function createApp({ db, auth, config }: Deps) {
     const memberships = await db.select().from(workspaceMembers).where(eq(workspaceMembers.userId, user.id));
     if (memberships.length === 0) return c.json([]);
     const roleBy = new Map(memberships.map((m) => [m.workspaceId, m.role as Role]));
-    const rows = await db.select().from(projects)
+    const rows = await db.select({ project: projects, role: workspaceMembers.role })
+      .from(projects)
+      .innerJoin(workspaceMembers, and(eq(workspaceMembers.workspaceId, projects.workspaceId), eq(workspaceMembers.userId, user.id)))
+      .innerJoin(projectAccess, and(eq(projectAccess.projectId, projects.id), eq(projectAccess.userId, user.id)))
       .where(and(inArray(projects.workspaceId, [...roleBy.keys()]), status === "all" ? undefined : eq(projects.status, status === "archived" ? "archived" : "active")))
       .orderBy(desc(projects.createdAt));
-    return c.json(rows.map((p) => toDto(p, roleBy.get(p.workspaceId)!)));
+    return c.json(rows.map((row) => toDto(row.project, row.role as Role)));
   });
 
   app.post("/api/v1/projects", async (c) => {
@@ -86,6 +92,7 @@ export function createApp({ db, auth, config }: Deps) {
         id: uuidv7(), workspaceId: own!.id, name: parsed.data.name,
         description: parsed.data.description, createdBy: user.id,
       }).returning();
+      await tx.insert(projectAccess).values({ projectId: project!.id, userId: user.id });
       await ensureMainBranch(tx, project!.id, user.id);
       return project!;
     });
@@ -123,5 +130,8 @@ export function createApp({ db, auth, config }: Deps) {
   });
 
   registerPlanningRoutes(app, db);
+  registerExecutionRoutes(app, db);
+  registerCollaborationRoutes(app, db);
+  registerIntegrationRoutes(app, db, config);
   return app;
 }

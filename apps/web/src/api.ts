@@ -23,6 +23,7 @@ export async function api<T>(path: string, schema: ZodType<T>, init: RequestInit
     const p = ProblemDto.safeParse(body);
     throw new ApiError(res.status, p.success ? p.data.title : `Request failed (${res.status})`, p.success ? p.data.detail : undefined, body);
   }
+  if (res.status === 204) return schema.parse(undefined);
   return schema.parse(await res.json());
 }
 

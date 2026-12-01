@@ -39,9 +39,18 @@ All preset tags must be confirmed with `ollama pull` in step 0. LM Studio and si
 - **Ids:** UUIDv7, time-ordered.
 - **Archive, never delete:** there is no delete route for projects.
 
+## Step 7 decisions
+
+- Provider connections are scoped to a project and the user who authorized them. A project member can read connection status; only owners and editors can connect, change settings, or disconnect.
+- Canvas OAuth uses a single administrator-approved Canvas instance configured on the API. OAuth state is random, one-use and expires after ten minutes.
+- Provider access and refresh tokens are encrypted with AES-256-GCM before database storage. Ciphertext records carry a key ID; `INTEGRATION_ENCRYPTION_KEYRING` can retain old keys during rotation.
+- Canvas requests use the server-side bearer token and only follow pagination links on the configured HTTPS Canvas origin. The requested scopes are read-only for courses, assignments and quizzes.
+- Disconnect calls Canvas token revocation before clearing the local encrypted tokens; if Canvas is unreachable, the connection remains stored and the user sees an error.
+- The Integrations screen currently implements Canvas status, OAuth, course selection and deadline-source preference. Canvas sync/import, Google Docs monitoring and WakaTime summaries remain in progress.
+
 ## Not built yet
 
-Members and invites (step 6), merge UI (step 4), Kanban and task status (step 5), and later backlog/sprint features.
+Canvas sync/import and conflict review, Google Docs monitoring, WakaTime summaries, the merge/evidence screen QA pass, and later Agile/AI features. Steps 4 to 6 have implementations, but their manual QA remains with the QA lead.
 
 ## Step 3 decisions
 

@@ -1,6 +1,48 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("execution status, subtasks, evidence and Pomodoro persist", async ({ page, context }) => {
+  const email = `step5-${Date.now()}@example.test`;
+  await page.goto("/");
+  await page.getByRole("button", { name: "no account yet? create one" }).click();
+  await page.getByRole("textbox", { name: "name" }).fill("Execution QA");
+  await page.getByRole("textbox", { name: "email" }).fill(email);
+  await page.getByRole("textbox", { name: "password" }).fill("correct-horse-battery");
+  await page.getByRole("button", { name: "create account" }).click();
+  await page.getByLabel("first project").fill("Execution project");
+  await page.getByLabel("first project").press("Enter");
+
+  await page.getByLabel("add a task to main").fill("lit worksheet");
+  await page.getByLabel("add a task to main").press("Enter");
+  await page.getByRole("link", { name: "kanban" }).click();
+  await expect(page.getByRole("button", { name: "lit worksheet" })).toBeVisible();
+  await page.getByLabel("Move lit worksheet").selectOption("in_progress");
+
+  await page.getByRole("button", { name: "lit worksheet" }).click();
+  await expect(page.getByText("lit worksheet", { exact: true }).first()).toBeVisible();
+  await page.getByLabel("add a subtask").fill("read poems");
+  await page.getByLabel("add a subtask").press("Enter");
+  await expect(page.getByText("read poems")).toBeVisible();
+  await page.getByRole("checkbox", { name: "read poems" }).check();
+  await page.getByLabel("progress note").fill("finished the first section");
+  await page.getByLabel("progress note").press("Enter");
+  await expect(page.getByText("finished the first section")).toBeVisible();
+
+  await page.getByRole("link", { name: "pomodoro" }).click();
+  await page.getByRole("button", { name: "Start the timer" }).click();
+  await expect(page.getByRole("button", { name: "pause" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "pause" })).toBeVisible();
+
+  await page.getByRole("link", { name: "activity" }).click();
+  await expect(page.getByText("finished the first section", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "mark read" }).click();
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(accessibility.violations).toEqual([]);
+
+  await context.close();
+});
+
 test("timeline branch edit persists and accessibility remains clean", async ({ page }) => {
   const email = `step3-${Date.now()}@example.test`;
   await page.goto("/");

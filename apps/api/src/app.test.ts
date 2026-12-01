@@ -187,6 +187,7 @@ describe("planning API", () => {
     const viewer = await signUp("planning-viewer@example.test");
     const me = await (await app.request("/api/v1/me", { headers: as(viewer) })).json() as any;
     await h.db.insert(schema.workspaceMembers).values({ workspaceId: project.workspaceId, userId: me.user.id, role: "viewer" });
+    await h.db.insert(schema.projectAccess).values({ projectId: project.id, userId: me.user.id });
     const [main] = await (await app.request(`/api/v1/projects/${project.id}/branches`, { headers: as(viewer) })).json() as any[];
     expect((await app.request(`/api/v1/projects/${project.id}/branches`, { headers: as(viewer) })).status).toBe(200);
     const write = await app.request(`/api/v1/projects/${project.id}/branches/${main.id}/commits`, {
@@ -196,6 +197,190 @@ describe("planning API", () => {
     expect(write.status).toBe(403);
     const outsider = await signUp("planning-outsider@example.test");
     expect((await app.request(`/api/v1/projects/${project.id}/branches`, { headers: as(outsider) })).status).toBe(404);
+  });
+});
+
+describe("execution API", () => {
+  it("stores task status, subtasks and evidence outside branch plans", async () => {
+    const cookie = await signUp("execution-status@example.test");
+    const { body: project } = await createProject(cookie, "execution");
+    const [main] = await (await app.request(`/api/v1/projects/${project.id}/branches`, { headers: as(cookie) })).json() as any[];
+    const add = await app.request(`/api/v1/projects/${project.id}/branches/${main.id}/commits`, {
+      ...json({ baseCommitId: main.headCommitId, changes: [{ op: "add_task", title: "lit worksheet" }] }, as(cookie)),
+      method: "POST",
+    });
+    const added = await add.json() as any;
+    const taskId = added.plan.tasks[0].task.id;
+
+    const status = await app.request(`/api/v1/projects/${project.id}/tasks/${taskId}/status`, {
+      ...json({ status: "in_progress" }, as(cookie, { "if-match": '"1"' })),
+      method: "PUT",
+    });
+    expect(status.status).toBe(200);
+
+    const subtask = await app.request(`/api/v1/projects/${project.id}/tasks/${taskId}/subtasks`, {
+      ...json({ title: "read poems", estimatedMinutes: 30 }, as(cookie)),
+      method: "POST",
+    });
+    expect(subtask.status).toBe(201);
+    const sub = await subtask.json() as any;
+    const toggle = await app.request(`/api/v1/projects/${project.id}/tasks/${taskId}/subtasks/${sub.id}`, {
+      ...json({ completed: true }, as(cookie, { "if-match": '"1"' })),
+      method: "PATCH",
+    });
+    expect(toggle.status).toBe(200);
+
+    const note = await app.request(`/api/v1/projects/${project.id}/tasks/${taskId}/evidence`, {
+      ...json({ text: "finished the first section" }, as(cookie)),
+      method: "POST",
+    });
+    expect(note.status).toBe(201);
+    const evidenceRows = await app.request(`/api/v1/projects/${project.id}/tasks/${taskId}/evidence`, { headers: as(cookie) });
+    expect((await evidenceRows.json() as any[])[0].text).toBe("finished the first section");
+
+    const execution = await app.request(`/api/v1/projects/${project.id}/execution/tasks`, { headers: as(cookie) });
+    expect((await execution.json() as any[])[0]).toMatchObject({ status: "in_progress", task: { id: taskId } });
+  });
+
+  it("starts, pauses, resumes and finishes one user Pomodoro with idempotency", async () => {
+    const cookie = await signUp("execution-pomodoro@example.test");
+    const { body: project } = await createProject(cookie, "focus");
+    const [main] = await (await app.request(`/api/v1/projects/${project.id}/branches`, { headers: as(cookie) })).json() as any[];
+    const add = await app.request(`/api/v1/projects/${project.id}/branches/${main.id}/commits`, {
+      ...json({ baseCommitId: main.headCommitId, changes: [{ op: "add_task", title: "focus task" }] }, as(cookie)),
+      method: "POST",
+    });
+    const added = await add.json() as any;
+    const taskId = added.plan.tasks[0].task.id;
+    const start = await app.request(`/api/v1/projects/${project.id}/pomodoros/start`, {
+      ...json({ taskId, durationSeconds: 1500 }, as(cookie, { "idempotency-key": "start-1" })),
+      method: "POST",
+    });
+    expect(start.status).toBe(201);
+    const session = await start.json() as any;
+    expect(session.state).toBe("running");
+
+    const pause = await app.request(`/api/v1/projects/${project.id}/pomodoros/${session.id}/pause`, {
+      ...json({}, as(cookie)), method: "POST",
+    });
+    expect(pause.status).toBe(200);
+    expect((await pause.json() as any).state).toBe("paused");
+    const resume = await app.request(`/api/v1/projects/${project.id}/pomodoros/${session.id}/resume`, {
+      ...json({}, as(cookie)), method: "POST",
+    });
+    expect(resume.status).toBe(200);
+    expect((await resume.json() as any).state).toBe("running");
+    const finish = await app.request(`/api/v1/projects/${project.id}/pomodoros/${session.id}/finish`, {
+      ...json({ note: "section finished" }, as(cookie, { "idempotency-key": "finish-1" })),
+      method: "POST",
+    });
+    expect(finish.status).toBe(200);
+    expect((await finish.json() as any).state).toBe("completed");
+  });
+
+  it("hides outsiders and lets viewers read but not write execution data", async () => {
+    const owner = await signUp("execution-owner@example.test");
+    const { body: project } = await createProject(owner, "roles");
+    const viewer = await signUp("execution-viewer@example.test");
+    const me = await (await app.request("/api/v1/me", { headers: as(viewer) })).json() as any;
+    await h.db.insert(schema.workspaceMembers).values({ workspaceId: project.workspaceId, userId: me.user.id, role: "viewer" });
+    await h.db.insert(schema.projectAccess).values({ projectId: project.id, userId: me.user.id });
+    expect((await app.request(`/api/v1/projects/${project.id}/execution/tasks`, { headers: as(viewer) })).status).toBe(200);
+    expect((await app.request(`/api/v1/projects/${project.id}/activity`, { headers: as(viewer) })).status).toBe(200);
+    const outsider = await signUp("execution-outsider@example.test");
+    expect((await app.request(`/api/v1/projects/${project.id}/execution/tasks`, { headers: as(outsider) })).status).toBe(404);
+  });
+});
+
+describe("collaboration API", () => {
+  it("lists members, creates and accepts a pending invite", async () => {
+    const owner = await signUp("collab-owner@example.test", "Owner");
+    const { body: project } = await createProject(owner, "collaboration");
+    const members = await app.request(`/api/v1/projects/${project.id}/members`, { headers: as(owner) });
+    expect(members.status).toBe(200);
+    expect((await members.json() as any[])[0].role).toBe("owner");
+
+    const invited = await app.request(`/api/v1/projects/${project.id}/invites`, {
+      ...json({ email: "collab-member@example.test", role: "editor" }, as(owner)),
+      method: "POST",
+    });
+    expect(invited.status).toBe(201);
+    const invite = await invited.json() as any;
+    const pending = await app.request(`/api/v1/projects/${project.id}/invites`, { headers: as(owner) });
+    expect((await pending.json() as any[]).map((i) => i.email)).toContain("collab-member@example.test");
+
+    const member = await signUp("collab-member@example.test", "Member");
+    const accept = await app.request(`/api/v1/workspaces/${project.workspaceId}/invites/${invite.id}/accept`, {
+      ...json({}, as(member)), method: "POST",
+    });
+    expect(accept.status).toBe(200);
+    const after = await app.request(`/api/v1/projects/${project.id}/members`, { headers: as(owner) });
+    expect((await after.json() as any[]).map((m) => m.email)).toContain("collab-member@example.test");
+  });
+
+  it("changes roles and project access with optimistic versions", async () => {
+    const owner = await signUp("collab-role-owner@example.test");
+    const { body: project } = await createProject(owner, "role project");
+    const invited = await signUp("collab-role-member@example.test");
+    const me = await (await app.request("/api/v1/me", { headers: as(invited) })).json() as any;
+    await h.db.insert(schema.workspaceMembers).values({ workspaceId: project.workspaceId, userId: me.user.id, role: "viewer" });
+    await h.db.insert(schema.projectAccess).values({ projectId: project.id, userId: me.user.id });
+
+    const change = await app.request(`/api/v1/projects/${project.id}/members/${me.user.id}`, {
+      ...json({ role: "editor" }, as(owner, { "if-match": '"1"' })),
+      method: "PATCH",
+    });
+    expect(change.status).toBe(200);
+    expect((await change.json() as any).role).toBe("editor");
+
+    const stale = await app.request(`/api/v1/projects/${project.id}/members/${me.user.id}`, {
+      ...json({ role: "viewer" }, as(owner, { "if-match": '"1"' })),
+      method: "PATCH",
+    });
+    expect(stale.status).toBe(412);
+
+    const access = await app.request(`/api/v1/projects/${project.id}/access`, {
+      ...json({ userId: me.user.id, allowed: false }, as(owner)),
+      method: "PUT",
+    });
+    expect(access.status).toBe(200);
+    expect((await app.request(`/api/v1/projects/${project.id}`, { headers: as(invited) })).status).toBe(404);
+  });
+
+  it("lets only the owner transfer ownership and records audit", async () => {
+    const owner = await signUp("collab-transfer-owner@example.test");
+    const { body: project } = await createProject(owner, "transfer");
+    const editor = await signUp("collab-transfer-editor@example.test");
+    const me = await (await app.request("/api/v1/me", { headers: as(editor) })).json() as any;
+    await h.db.insert(schema.workspaceMembers).values({ workspaceId: project.workspaceId, userId: me.user.id, role: "editor" });
+    await h.db.insert(schema.projectAccess).values({ projectId: project.id, userId: me.user.id });
+
+    const transfer = await app.request(`/api/v1/projects/${project.id}/ownership`, {
+      ...json({ userId: me.user.id }, as(owner)),
+      method: "POST",
+    });
+    expect(transfer.status).toBe(200);
+    expect((await transfer.json() as any).ownerId).toBe(me.user.id);
+
+    const audit = await app.request(`/api/v1/projects/${project.id}/audit`, { headers: as(editor) });
+    expect(audit.status).toBe(200);
+    expect((await audit.json() as any[]).some((entry) => entry.action === "ownership.transferred")).toBe(true);
+  });
+
+  it("hides outsiders and rejects viewer collaboration writes", async () => {
+    const owner = await signUp("collab-outsider-owner@example.test");
+    const { body: project } = await createProject(owner, "private");
+    const viewer = await signUp("collab-viewer@example.test");
+    const me = await (await app.request("/api/v1/me", { headers: as(viewer) })).json() as any;
+    await h.db.insert(schema.workspaceMembers).values({ workspaceId: project.workspaceId, userId: me.user.id, role: "viewer" });
+    await h.db.insert(schema.projectAccess).values({ projectId: project.id, userId: me.user.id });
+    const invite = await app.request(`/api/v1/projects/${project.id}/invites`, {
+      ...json({ email: "no@example.test" }, as(viewer)),
+      method: "POST",
+    });
+    expect(invite.status).toBe(403);
+    const outsider = await signUp("collab-no-access@example.test");
+    expect((await app.request(`/api/v1/projects/${project.id}/members`, { headers: as(outsider) })).status).toBe(404);
   });
 });
 
@@ -366,6 +551,7 @@ describe("projects", () => {
       const cookie = await signUp(email);
       const me = (await (await app.request("/api/v1/me", { headers: as(cookie) })).json()) as any;
       await h.db.insert(schema.workspaceMembers).values({ workspaceId: body.workspaceId, userId: me.user.id, role });
+      await h.db.insert(schema.projectAccess).values({ projectId: body.id, userId: me.user.id });
       const patch = (b: object) => app.request(`/api/v1/projects/${body.id}`, { ...json(b, as(cookie, { "if-match": '"1"' })), method: "PATCH" });
       if (role === "viewer") {
         expect((await app.request(`/api/v1/projects/${body.id}`, { headers: as(cookie) })).status).toBe(200);

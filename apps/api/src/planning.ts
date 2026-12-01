@@ -103,7 +103,13 @@ function describe(summary: { taskId: string; change: string; fields?: string[] }
  * branch only moves if it is still where the client last saw it (compare and swap).
  */
 export async function commitChanges(db: Db, o: { projectId: string; branchId: string; userId: string; input: CommitInput }) {
-  return db.transaction(async (tx) => {
+  return db.transaction((tx) => commitChangesInTransaction(tx, o));
+}
+
+export async function commitChangesInTransaction(
+  tx: Tx,
+  o: { projectId: string; branchId: string; userId: string; input: CommitInput; taskSource?: "manual" | "canvas" },
+) {
     const stale = (current?: string) => new PlanError(412, "This branch changed since you loaded it", { currentHeadCommitId: current });
     const [branch] = await tx.select().from(branches).where(and(eq(branches.id, o.branchId), eq(branches.projectId, o.projectId))).limit(1);
     if (!branch) throw new PlanError(404, "Branch not found");
@@ -114,11 +120,16 @@ export async function commitChanges(db: Db, o: { projectId: string; branchId: st
     const oldPlan = await planOf(tx, oldMap);
     const working: Plan = structuredClone(oldPlan);
     const titles = new Map<string, string>();
+    const createdTaskIds: string[] = [];
 
     for (const op of o.input.changes) {
       if (op.op === "add_task") {
         const id = uuidv7();
-        await tx.insert(tasks).values({ id, projectId: o.projectId, title: op.title, description: op.description ?? "", createdBy: o.userId });
+        await tx.insert(tasks).values({
+          id, projectId: o.projectId, title: op.title, description: op.description ?? "",
+          createdBy: o.userId, source: o.taskSource ?? "manual",
+        });
+        createdTaskIds.push(id);
         titles.set(id, op.title);
         working[id] = applyFields({}, op.fields);
       } else {
@@ -160,8 +171,7 @@ export async function commitChanges(db: Db, o: { projectId: string; branchId: st
 
     const moved = await tx.update(branches).set({ headCommitId: commitId }).where(and(eq(branches.id, branch.id), eq(branches.headCommitId, o.input.baseCommitId))).returning();
     if (moved.length === 0) throw stale();
-    return commit!;
-  });
+    return { commit: commit!, createdTaskIds };
 }
 
 export async function historyOf(q: Q, projectId: string, headId: string, limit: number): Promise<CommitDto[]> {

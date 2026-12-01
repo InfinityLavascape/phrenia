@@ -61,6 +61,7 @@ export const workspaceMembers = pgTable("workspace_members", {
   workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   role: text("role", { enum: ["owner", "editor", "viewer"] }).notNull(),
+  version: integer("version").notNull().default(1),
   createdAt: ts("created_at"),
 }, (t) => [primaryKey({ columns: [t.workspaceId, t.userId] }), index("workspace_members_user_idx").on(t.userId)]);
 
@@ -124,3 +125,184 @@ export const branches = pgTable("branches", {
   isMain: boolean("is_main").notNull().default(false),
   createdAt: ts("created_at"),
 }, (t) => [unique("branches_project_name_uq").on(t.projectId, t.name), index("branches_project_idx").on(t.projectId)]);
+
+// ----- Step 5: project-level execution -----
+export const taskExecution = pgTable("task_execution", {
+  taskId: text("task_id").primaryKey().references(() => tasks.id, { onDelete: "cascade" }),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  status: text("status", { enum: ["backlog", "planned", "in_progress", "review", "done"] }).notNull().default("backlog"),
+  version: integer("version").notNull().default(1),
+  updatedAt: ts("updated_at"),
+}, (t) => [index("task_execution_project_idx").on(t.projectId)]);
+
+export const subtasks = pgTable("subtasks", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  taskId: text("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  completed: boolean("completed").notNull().default(false),
+  estimatedMinutes: integer("estimated_minutes"),
+  assigneeId: text("assignee_id"),
+  sort: integer("sort").notNull().default(0),
+  version: integer("version").notNull().default(1),
+  createdAt: ts("created_at"),
+}, (t) => [index("subtasks_task_idx").on(t.taskId)]);
+
+export const pomodoroSessions = pgTable("pomodoro_sessions", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  taskId: text("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  subtaskId: text("subtask_id").references(() => subtasks.id, { onDelete: "set null" }),
+  userId: text("user_id").notNull().references(() => user.id),
+  state: text("state", { enum: ["running", "paused", "completed", "cancelled"] }).notNull().default("running"),
+  phase: text("phase", { enum: ["work", "break"] }).notNull().default("work"),
+  durationSeconds: integer("duration_seconds").notNull().default(1500),
+  elapsedSeconds: integer("elapsed_seconds").notNull().default(0),
+  startedAt: ts("started_at"),
+  pausedAt: timestamp("paused_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  finishKey: text("finish_key"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  version: integer("version").notNull().default(1),
+  createdAt: ts("created_at"),
+}, (t) => [
+  index("pomodoro_project_user_idx").on(t.projectId, t.userId),
+  unique("pomodoro_start_key_uq").on(t.userId, t.idempotencyKey),
+]);
+
+export const evidence = pgTable("evidence", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  taskId: text("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["manual", "pomodoro", "docs", "wakatime", "canvas"] }).notNull(),
+  text: text("text").notNull(),
+  occurredAt: ts("occurred_at"),
+  undoable: boolean("undoable").notNull().default(true),
+  createdBy: text("created_by").notNull().references(() => user.id),
+  createdAt: ts("created_at"),
+}, (t) => [index("evidence_task_idx").on(t.taskId), index("evidence_project_idx").on(t.projectId)]);
+
+export const activity = pgTable("activity", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["plan", "evidence", "integration", "members", "pomodoro"] }).notNull(),
+  source: text("source").notNull(),
+  title: text("title").notNull(),
+  detail: text("detail"),
+  occurredAt: ts("occurred_at"),
+}, (t) => [index("activity_project_idx").on(t.projectId)]);
+
+export const activityReads = pgTable("activity_reads", {
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  lastReadAt: ts("last_read_at"),
+}, (t) => [primaryKey({ columns: [t.projectId, t.userId] })]);
+
+// ----- Step 6: invitations, project access and audit -----
+export const invites = pgTable("invites", {
+  id: text("id").primaryKey(),
+  workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  role: text("role", { enum: ["editor", "viewer"] }).notNull(),
+  status: text("status", { enum: ["pending", "accepted", "cancelled", "expired"] }).notNull().default("pending"),
+  invitedBy: text("invited_by").notNull().references(() => user.id),
+  expiresAt: ts("expires_at"),
+  version: integer("version").notNull().default(1),
+  createdAt: ts("created_at"),
+}, (t) => [index("invites_workspace_idx").on(t.workspaceId), index("invites_email_idx").on(t.email)]);
+
+export const projectAccess = pgTable("project_access", {
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  version: integer("version").notNull().default(1),
+  createdAt: ts("created_at"),
+}, (t) => [primaryKey({ columns: [t.projectId, t.userId] }), index("project_access_user_idx").on(t.userId)]);
+
+export const auditLog = pgTable("audit_log", {
+  id: text("id").primaryKey(),
+  workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  projectId: text("project_id").references(() => projects.id, { onDelete: "cascade" }),
+  actorId: text("actor_id").notNull().references(() => user.id),
+  action: text("action").notNull(),
+  target: text("target").notNull(),
+  before: jsonb("before").$type<Record<string, unknown> | null>(),
+  after: jsonb("after").$type<Record<string, unknown> | null>(),
+  createdAt: ts("created_at"),
+}, (t) => [index("audit_workspace_idx").on(t.workspaceId), index("audit_project_idx").on(t.projectId)]);
+
+// ----- Step 7: external service connections -----
+export const integrationConnections = pgTable("integration_connections", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  ownerId: text("owner_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  provider: text("provider", { enum: ["canvas", "google-docs", "wakatime"] }).notNull(),
+  status: text("status", { enum: ["connected", "disconnected", "needs_reauthorization", "error"] }).notNull().default("connected"),
+  scopes: jsonb("scopes").$type<string[]>().notNull().default([]),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }),
+  settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
+  lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  version: integer("version").notNull().default(1),
+  createdAt: ts("created_at"),
+  updatedAt: ts("updated_at"),
+}, (t) => [
+  unique("integration_connections_owner_provider_uq").on(t.projectId, t.ownerId, t.provider),
+  index("integration_connections_project_idx").on(t.projectId),
+]);
+
+export const integrationOAuthStates = pgTable("integration_oauth_states", {
+  state: text("state").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  provider: text("provider", { enum: ["canvas"] }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: ts("created_at"),
+}, (t) => [index("integration_oauth_states_expiry_idx").on(t.expiresAt)]);
+
+export const integrationObjects = pgTable("integration_objects", {
+  id: text("id").primaryKey(),
+  connectionId: text("connection_id").notNull().references(() => integrationConnections.id, { onDelete: "cascade" }),
+  externalId: text("external_id").notNull(),
+  kind: text("kind", { enum: ["canvas_assignment", "canvas_quiz", "google_document", "wakatime_project"] }).notNull(),
+  taskId: text("task_id").references(() => tasks.id, { onDelete: "set null" }),
+  sourceSnapshot: jsonb("source_snapshot").$type<Record<string, unknown>>().notNull(),
+  pendingSnapshot: jsonb("pending_snapshot").$type<Record<string, unknown> | null>(),
+  contentHash: text("content_hash").notNull(),
+  status: text("status", { enum: ["active", "missing", "needs_review"] }).notNull().default("active"),
+  lastSeenAt: ts("last_seen_at"),
+  createdAt: ts("created_at"),
+  updatedAt: ts("updated_at"),
+}, (t) => [
+  unique("integration_objects_external_uq").on(t.connectionId, t.externalId),
+  index("integration_objects_task_idx").on(t.taskId),
+]);
+
+export const integrationMappings = pgTable("integration_mappings", {
+  id: text("id").primaryKey(),
+  integrationObjectId: text("integration_object_id").notNull().references(() => integrationObjects.id, { onDelete: "cascade" }),
+  taskId: text("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  createdBy: text("created_by").notNull().references(() => user.id),
+  createdAt: ts("created_at"),
+}, (t) => [
+  unique("integration_mappings_object_uq").on(t.integrationObjectId),
+  index("integration_mappings_task_idx").on(t.taskId),
+]);
+
+export const integrationSyncRuns = pgTable("integration_sync_runs", {
+  id: text("id").primaryKey(),
+  connectionId: text("connection_id").notNull().references(() => integrationConnections.id, { onDelete: "cascade" }),
+  idempotencyKey: text("idempotency_key"),
+  status: text("status", { enum: ["running", "completed", "failed"] }).notNull().default("running"),
+  objectsSeen: integer("objects_seen").notNull().default(0),
+  objectsCreated: integer("objects_created").notNull().default(0),
+  objectsUpdated: integer("objects_updated").notNull().default(0),
+  objectsMissing: integer("objects_missing").notNull().default(0),
+  error: text("error"),
+  startedAt: ts("started_at"),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+}, (t) => [
+  unique("integration_sync_runs_idempotency_uq").on(t.connectionId, t.idempotencyKey),
+  index("integration_sync_runs_connection_idx").on(t.connectionId, t.startedAt),
+]);
