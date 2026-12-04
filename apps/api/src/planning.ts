@@ -17,7 +17,7 @@ export type BranchRow = typeof branches.$inferSelect;
 export type CommitRow = typeof commits.$inferSelect;
 
 export class PlanError extends Error {
-  constructor(public status: 400 | 404 | 409 | 412, message: string, public extra: object = {}) { super(message); }
+  constructor(public status: 400 | 403 | 404 | 409 | 412, message: string, public extra: object = {}) { super(message); }
 }
 
 const short = (id: string) => id.slice(-4);

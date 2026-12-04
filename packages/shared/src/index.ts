@@ -38,6 +38,125 @@ export const defaultAiPermissions = (): AiPermissions => AiPermissions.parse({})
 export const AiProviderKind = z.enum(["local-ollama", "openai-compatible", "gemini"]);
 export type AiProviderKind = z.infer<typeof AiProviderKind>;
 
+export const UpdateAiPreferences = z.object({
+  permissions: AiPermissions,
+  provider: AiProviderKind,
+  localModel: z.string().trim().min(1).max(120),
+  keepChatText: z.boolean(),
+}).strict();
+export type UpdateAiPreferences = z.infer<typeof UpdateAiPreferences>;
+
+export const AiPreferencesDto = UpdateAiPreferences.extend({
+  version: z.number().int(),
+  dailyLimit: z.number().int().positive(),
+  usedToday: z.number().int().nonnegative(),
+});
+export type AiPreferencesDto = z.infer<typeof AiPreferencesDto>;
+
+export const AiSuggestionDto = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  requesterId: z.string(),
+  kind: z.enum(["estimate", "prioritize", "explain_conflict", "draft_branch"]),
+  taskId: z.string().nullable(),
+  provider: AiProviderKind,
+  decision: z.enum(["open", "accepted", "modified", "rejected", "failed"]),
+  scopes: z.array(z.string()),
+  output: z.record(z.string(), z.unknown()).nullable(),
+  chatText: z.string().nullable(),
+  resultBranchId: z.string().nullable(),
+  createdAt: z.string(),
+  decidedAt: z.string().nullable(),
+});
+export type AiSuggestionDto = z.infer<typeof AiSuggestionDto>;
+export const AiPrepareInput = z.object({
+  kind: z.enum(["estimate", "prioritize", "explain_conflict", "draft_branch"]),
+  taskId: z.string().optional(),
+  sourceBranchId: z.string().optional(),
+  targetBranchId: z.string().optional(),
+  message: z.string().trim().max(1000).optional(),
+}).strict();
+export type AiPrepareInput = z.infer<typeof AiPrepareInput>;
+export const AiPreparedDto = z.object({
+  suggestion: AiSuggestionDto,
+  system: z.string(),
+  input: z.record(z.string(), z.unknown()),
+});
+export type AiPreparedDto = z.infer<typeof AiPreparedDto>;
+export const RecordAiDecision = z.object({
+  decision: z.enum(["accepted", "modified", "rejected"]),
+  output: z.record(z.string(), z.unknown()).optional(),
+});
+export type RecordAiDecision = z.infer<typeof RecordAiDecision>;
+
+export const SprintStatus = z.enum(["planned", "active", "completed"]);
+export type SprintStatus = z.infer<typeof SprintStatus>;
+export const SprintDto = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  name: z.string(),
+  goal: z.string(),
+  startsAt: z.string(),
+  endsAt: z.string(),
+  status: SprintStatus,
+  retrospective: z.string(),
+  version: z.number().int(),
+  taskCount: z.number().int(),
+  storyPoints: z.number().int(),
+  createdAt: z.string(),
+});
+export type SprintDto = z.infer<typeof SprintDto>;
+export const CreateSprint = z.object({
+  name: z.string().trim().min(1).max(60),
+  goal: z.string().trim().max(500).default(""),
+  startsAt: z.string().datetime(),
+  endsAt: z.string().datetime(),
+}).refine((value) => Date.parse(value.endsAt) >= Date.parse(value.startsAt), {
+  message: "Sprint end must be on or after its start",
+  path: ["endsAt"],
+});
+export type CreateSprint = z.infer<typeof CreateSprint>;
+export const UpdateSprint = z.object({
+  name: z.string().trim().min(1).max(60).optional(),
+  goal: z.string().trim().max(500).optional(),
+  startsAt: z.string().datetime().optional(),
+  endsAt: z.string().datetime().optional(),
+  status: SprintStatus.optional(),
+  retrospective: z.string().max(4000).optional(),
+}).strict().refine((value) => Object.keys(value).length > 0, "Nothing to update");
+export type UpdateSprint = z.infer<typeof UpdateSprint>;
+export const SprintTaskChange = z.object({
+  taskId: z.string(),
+  action: z.enum(["add", "remove"]),
+  storyPointsAtScope: z.number().int().min(0).max(100).nullable().optional(),
+});
+export type SprintTaskChange = z.infer<typeof SprintTaskChange>;
+export const SprintScopeInput = z.object({ changes: z.array(SprintTaskChange).min(1).max(100) });
+export type SprintScopeInput = z.infer<typeof SprintScopeInput>;
+export const UpdateRetrospective = z.object({ retrospective: z.string().max(4000) });
+export type UpdateRetrospective = z.infer<typeof UpdateRetrospective>;
+
+export const UserStoryDto = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  title: z.string(),
+  description: z.string(),
+  taskIds: z.array(z.string()),
+  createdAt: z.string(),
+});
+export type UserStoryDto = z.infer<typeof UserStoryDto>;
+export const CreateUserStory = z.object({
+  title: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(1000).default(""),
+  taskIds: z.array(z.string()).max(50).default([]),
+});
+export type CreateUserStory = z.infer<typeof CreateUserStory>;
+export const CreateBacklogTask = z.object({
+  title: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(2000).default(""),
+});
+export type CreateBacklogTask = z.infer<typeof CreateBacklogTask>;
+
 /** Navigation tabs, in the order used by the mockup. */
 export const NAV_TABS = [
   "timeline", "kanban", "backlog", "sprints", "pomodoro",
@@ -59,6 +178,8 @@ export type SignUpInput = z.infer<typeof SignUpInput>;
 export const CreateProject = z.object({
   name: z.string().trim().min(1, "Give the project a name").max(80, "Use 80 characters or fewer"),
   description: z.string().trim().max(500, "Use 500 characters or fewer").default(""),
+  useSprints: z.boolean().default(false),
+  useStoryPoints: z.boolean().default(false),
 });
 export type CreateProject = z.infer<typeof CreateProject>;
 
@@ -67,6 +188,8 @@ export const UpdateProject = z
     name: z.string().trim().min(1).max(80).optional(),
     description: z.string().trim().max(500).optional(),
     status: ProjectStatus.optional(),
+    useSprints: z.boolean().optional(),
+    useStoryPoints: z.boolean().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to update");
 export type UpdateProject = z.infer<typeof UpdateProject>;
@@ -77,6 +200,8 @@ export const ProjectDto = z.object({
   name: z.string(),
   description: z.string(),
   status: ProjectStatus,
+  useSprints: z.boolean(),
+  useStoryPoints: z.boolean(),
   role: Role,
   version: z.number().int(),
   createdAt: z.string(),
@@ -87,7 +212,7 @@ export type ProjectDto = z.infer<typeof ProjectDto>;
 export const MeDto = z.object({ user: z.object({ id: z.string(), name: z.string(), email: z.string() }) });
 export type MeDto = z.infer<typeof MeDto>;
 
-export const ConfigDto = z.object({ googleEnabled: z.boolean() });
+export const ConfigDto = z.object({ googleEnabled: z.boolean(), geminiEnabled: z.boolean() });
 export type ConfigDto = z.infer<typeof ConfigDto>;
 
 export const ProblemDto = z.object({ title: z.string(), status: z.number(), detail: z.string().optional() });
@@ -158,6 +283,63 @@ export type BranchDto = z.infer<typeof BranchDto>;
 
 export const TaskDto = z.object({ id: z.string(), title: z.string(), description: z.string(), source: z.enum(["manual", "canvas"]), createdAt: z.string() });
 export type TaskDto = z.infer<typeof TaskDto>;
+
+export const BacklogTaskDto = z.object({
+  task: TaskDto,
+  fields: StoredFields,
+  status: TaskStatus,
+  storyIds: z.array(z.string()),
+  activeSprintId: z.string().nullable(),
+});
+export type BacklogTaskDto = z.infer<typeof BacklogTaskDto>;
+export const CanvasReviewDto = z.object({
+  objectId: z.string(),
+  version: z.string(),
+  taskId: z.string(),
+  taskTitle: z.string(),
+  previousTitle: z.string(),
+  incomingTitle: z.string(),
+  currentDeadline: z.string().nullable(),
+  previousDeadline: z.string().nullable(),
+  incomingDeadline: z.string().nullable(),
+});
+export type CanvasReviewDto = z.infer<typeof CanvasReviewDto>;
+export const BacklogDto = z.object({
+  tasks: z.array(BacklogTaskDto),
+  stories: z.array(UserStoryDto),
+  sprints: z.array(SprintDto),
+  canvasReviews: z.array(CanvasReviewDto),
+});
+export type BacklogDto = z.infer<typeof BacklogDto>;
+export const CanvasReviewDecisionInput = z.object({
+  decision: z.enum(["keep_mine", "use_canvas"]),
+}).strict();
+export type CanvasReviewDecisionInput = z.infer<typeof CanvasReviewDecisionInput>;
+export const SprintDetailDto = z.object({
+  sprint: SprintDto,
+  tasks: z.array(z.object({
+    task: TaskDto,
+    fields: StoredFields,
+    status: TaskStatus,
+    storyPointsAtScope: z.number().int().nullable(),
+    addedAt: z.string(),
+    removedAt: z.string().nullable(),
+  })),
+  scopeChanges: z.array(z.object({
+    action: z.enum(["add", "remove"]),
+    taskId: z.string(),
+    title: z.string(),
+    occurredAt: z.string(),
+  })),
+  burndown: z.array(z.object({
+    date: z.string(),
+    tasksRemaining: z.number().int(),
+    storyPointsRemaining: z.number().int(),
+    tasksScope: z.number().int(),
+    storyPointsScope: z.number().int(),
+  })),
+});
+export type SprintDetailDto = z.infer<typeof SprintDetailDto>;
 
 export const PlanTaskDto = z.object({ task: TaskDto, fields: StoredFields });
 export type PlanTaskDto = z.infer<typeof PlanTaskDto>;
@@ -351,6 +533,30 @@ export const IntegrationConnectionDto = z.object({
   settings: z.record(z.string(), z.unknown()),
 });
 export type IntegrationConnectionDto = z.infer<typeof IntegrationConnectionDto>;
+export const IntegrationSyncRunDto = z.object({
+  id: z.string(),
+  provider: IntegrationProvider,
+  status: z.enum(["running", "completed", "failed"]),
+  objectsSeen: z.number().int(),
+  objectsCreated: z.number().int(),
+  objectsUpdated: z.number().int(),
+  missing: z.number().int(),
+  error: z.string().nullable(),
+  startedAt: z.string(),
+  completedAt: z.string().nullable(),
+});
+export type IntegrationSyncRunDto = z.infer<typeof IntegrationSyncRunDto>;
+export const IntegrationEvidenceDto = z.object({
+  id: z.string(),
+  taskId: z.string(),
+  taskTitle: z.string(),
+  kind: z.enum(["docs", "wakatime"]),
+  text: z.string(),
+  occurredAt: z.string(),
+  undoable: z.boolean(),
+  createdAt: z.string(),
+});
+export type IntegrationEvidenceDto = z.infer<typeof IntegrationEvidenceDto>;
 export const CanvasCourseDto = z.object({
   id: z.number().int(),
   name: z.string(),

@@ -46,11 +46,13 @@ All preset tags must be confirmed with `ollama pull` in step 0. LM Studio and si
 - Provider access and refresh tokens are encrypted with AES-256-GCM before database storage. Ciphertext records carry a key ID; `INTEGRATION_ENCRYPTION_KEYRING` can retain old keys during rotation.
 - Canvas requests use the server-side bearer token and only follow pagination links on the configured HTTPS Canvas origin. The requested scopes are read-only for courses, assignments and quizzes.
 - Disconnect calls Canvas token revocation before clearing the local encrypted tokens; if Canvas is unreachable, the connection remains stored and the user sees an error.
-- The Integrations screen currently implements Canvas status, OAuth, course selection and deadline-source preference. Canvas sync/import, Google Docs monitoring and WakaTime summaries remain in progress.
+- Canvas has OAuth, connection settings and an idempotent sync/import API. The Backlog screen resolves pending Canvas changes; the Integrations screen includes evidence filters and undo, while a sync trigger remains absent because the mockup has no control. Google Docs monitoring and WakaTime summaries are not implemented.
+- AI preferences, input minimization, Ollama-in-browser/Gemini provider flow, suggestion decisions and daily limits are implemented as foundations. Provider/browser QA and parts of the Planner mockup remain incomplete.
+- Agile backlog, story links, sprint scope/history, retrospectives and burndown APIs/screens are implemented as foundations. Browser/accessibility QA and some mockup interactions remain incomplete.
 
 ## Not built yet
 
-Canvas sync/import and conflict review, Google Docs monitoring, WakaTime summaries, the merge/evidence screen QA pass, and later Agile/AI features. Steps 4 to 6 have implementations, but their manual QA remains with the QA lead.
+Google Docs Picker and metadata monitoring, WakaTime OAuth and summaries, provider-backed evidence, and Canvas sync/review controls. The Step 8/9 Planner and Agile foundations also need mockup cross-checking and browser QA. Steps 4 to 6 have implementations, but their manual QA remains with the QA lead.
 
 ## Step 3 decisions
 

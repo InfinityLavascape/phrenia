@@ -58,7 +58,7 @@ describe("accounts", () => {
     expect(res.status).toBe(403);
   });
   it("reports whether Google sign-in is on", async () => {
-    expect(await (await app.request("/api/v1/config")).json()).toEqual({ googleEnabled: false });
+    expect(await (await app.request("/api/v1/config")).json()).toEqual({ googleEnabled: false, geminiEnabled: false });
   });
 });
 
@@ -562,5 +562,135 @@ describe("projects", () => {
       }
     }
     expect(uuidv7()).toBeTruthy();
+  });
+});
+
+describe("AI API", () => {
+  it("keeps AI off by default, minimizes inputs, and applies a suggestion only after acceptance", async () => {
+    const cookie = await signUp("ai-opt-in@example.test");
+    const { body: project } = await createProject(cookie, "AI opt in");
+    const [main] = await (await app.request(`/api/v1/projects/${project.id}/branches`, { headers: as(cookie) })).json() as any[];
+    const added = await app.request(`/api/v1/projects/${project.id}/branches/${main.id}/commits`, {
+      ...json({
+        baseCommitId: main.headCommitId,
+        changes: [{ op: "add_task", title: "calc revision", fields: { priority: "p2", deadline: "2026-12-10" } }],
+      }, as(cookie)),
+      method: "POST",
+    });
+    const taskId = ((await added.json()) as any).plan.tasks[0].task.id;
+
+    const defaults = await app.request("/api/v1/ai/preferences", { headers: as(cookie) });
+    expect(await defaults.json()).toMatchObject({
+      permissions: { enabled: false, taskText: false, deadlinesAndEstimates: false },
+      provider: "local-ollama",
+      dailyLimit: 20,
+      usedToday: 0,
+    });
+    const off = await app.request(`/api/v1/projects/${project.id}/ai/suggestions`, {
+      ...json({ kind: "prioritize", taskId }, as(cookie)), method: "POST",
+    });
+    expect(off.status).toBe(409);
+
+    const enabled = await app.request("/api/v1/ai/preferences", {
+      ...json({
+        permissions: { enabled: true, taskText: true, deadlinesAndEstimates: false, subtasksAndProgress: false,
+          pomodoroHistory: false, canvasGrades: false, calendarBusy: false },
+        provider: "local-ollama", localModel: "gemma4:e2b", keepChatText: false,
+      }, as(cookie, { "if-match": '"0"' })),
+      method: "PUT",
+    });
+    expect(enabled.status).toBe(200);
+    const suggestionResponse = await app.request(`/api/v1/projects/${project.id}/ai/suggestions`, {
+      ...json({ kind: "prioritize", taskId }, as(cookie)), method: "POST",
+    });
+    expect(suggestionResponse.status).toBe(201);
+    const prepared = await suggestionResponse.json() as any;
+    expect(prepared.input).toEqual({ title: "calc revision", description: "" });
+    expect(prepared.input).not.toHaveProperty("deadline");
+    expect(prepared.suggestion).toMatchObject({ kind: "prioritize", decision: "open", output: null });
+
+    const beforeAccept = await app.request(`/api/v1/projects/${project.id}/branches/${main.id}/plan`, { headers: as(cookie) });
+    expect((await beforeAccept.json() as any).tasks[0].fields.priority).toBe("p2");
+    const output = await app.request(`/api/v1/projects/${project.id}/ai/suggestions/${prepared.suggestion.id}/output`, {
+      ...json({ priority: "p1", reason: "earlier deadline" }, as(cookie)), method: "POST",
+    });
+    expect(output.status).toBe(200);
+    const decided = await app.request(`/api/v1/projects/${project.id}/ai/suggestions/${prepared.suggestion.id}/decision`, {
+      ...json({ decision: "accepted" }, as(cookie)), method: "POST",
+    });
+    expect(decided.status).toBe(200);
+    expect(await decided.json()).toMatchObject({ decision: "accepted", output: { priority: "p1" } });
+    const afterAccept = await app.request(`/api/v1/projects/${project.id}/branches/${main.id}/plan`, { headers: as(cookie) });
+    expect((await afterAccept.json() as any).tasks[0].fields.priority).toBe("p1");
+    const me = await (await app.request("/api/v1/me", { headers: as(cookie) })).json() as any;
+    await h.db.insert(schema.aiDailyUsage).values({
+      userId: me.user.id, day: new Date().toISOString().slice(0, 10), used: 20,
+    }).onConflictDoUpdate({
+      target: [schema.aiDailyUsage.userId, schema.aiDailyUsage.day],
+      set: { used: 20 },
+    });
+    const limited = await app.request(`/api/v1/projects/${project.id}/ai/suggestions`, {
+      ...json({ kind: "prioritize", taskId }, as(cookie)), method: "POST",
+    });
+    expect(limited.status).toBe(429);
+  });
+});
+
+describe("Agile API", () => {
+  it("keeps backlog status project-level and records sprint scope, stories and burndown", async () => {
+    const cookie = await signUp("agile-workflow@example.test");
+    const created = await app.request("/api/v1/projects", json({ name: "Agile project", useSprints: true, useStoryPoints: true }, as(cookie)));
+    const project = await created.json() as any;
+    expect(project).toMatchObject({ useSprints: true, useStoryPoints: true });
+
+    const backlogTaskResponse = await app.request(`/api/v1/projects/${project.id}/backlog/tasks`, {
+      ...json({ title: "write literature review" }, as(cookie)), method: "POST",
+    });
+    expect(backlogTaskResponse.status).toBe(201);
+    const backlogTask = await backlogTaskResponse.json() as any;
+    const taskId = backlogTask.task.id;
+    const story = await app.request(`/api/v1/projects/${project.id}/user-stories`, {
+      ...json({ title: "as a student, finish the research", taskIds: [taskId] }, as(cookie)), method: "POST",
+    });
+    expect(story.status).toBe(201);
+    expect((await story.json() as any).taskIds).toEqual([taskId]);
+
+    const startsAt = new Date(Date.now() - 86_400_000).toISOString();
+    const endsAt = new Date(Date.now() + 86_400_000).toISOString();
+    const sprintResponse = await app.request(`/api/v1/projects/${project.id}/sprints`, {
+      ...json({ name: "research week", goal: "finish the first draft", startsAt, endsAt }, as(cookie)), method: "POST",
+    });
+    expect(sprintResponse.status).toBe(201);
+    const sprint = await sprintResponse.json() as any;
+    const scope = await app.request(`/api/v1/projects/${project.id}/sprints/${sprint.id}/scope`, {
+      ...json({ changes: [{ taskId, action: "add", storyPointsAtScope: 5 }] }, as(cookie, { "if-match": '"1"' })),
+      method: "POST",
+    });
+    expect(scope.status).toBe(200);
+    expect(await scope.json()).toMatchObject({ taskCount: 1, storyPoints: 5, version: 2 });
+
+    const backlog = await app.request(`/api/v1/projects/${project.id}/backlog`, { headers: as(cookie) });
+    const backlogData = await backlog.json() as any;
+    expect(backlogData.tasks[0]).toMatchObject({ task: { id: taskId }, activeSprintId: sprint.id });
+    expect(backlogData.tasks[0].storyIds).toHaveLength(1);
+    expect(backlogData.stories[0]).toMatchObject({ title: "as a student, finish the research", taskIds: [taskId] });
+    const status = await app.request(`/api/v1/projects/${project.id}/tasks/${taskId}/status`, {
+      ...json({ status: "done" }, as(cookie, { "if-match": '"1"' })), method: "PUT",
+    });
+    expect(status.status).toBe(200);
+    const detail = await app.request(`/api/v1/projects/${project.id}/sprints/${sprint.id}`, { headers: as(cookie) });
+    expect(detail.status).toBe(200);
+    const data = await detail.json() as any;
+    expect(data.tasks[0]).toMatchObject({ task: { id: taskId }, status: "done", storyPointsAtScope: 5 });
+    expect(data.scopeChanges).toEqual([expect.objectContaining({ action: "add", taskId })]);
+    expect(data.burndown.at(-1)).toMatchObject({ tasksRemaining: 0, storyPointsRemaining: 0 });
+
+    const planTask = await app.request(`/api/v1/projects/${project.id}/backlog/tasks/${taskId}/plan`, {
+      ...json({}, as(cookie)), method: "POST",
+    });
+    expect(planTask.status).toBe(201);
+    const execution = await app.request(`/api/v1/projects/${project.id}/execution/tasks`, { headers: as(cookie) });
+    const executionRows = await execution.json() as any[];
+    expect(executionRows[0]).toMatchObject({ task: { id: taskId }, status: "done" });
   });
 });

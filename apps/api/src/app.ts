@@ -16,6 +16,8 @@ import { registerPlanningRoutes } from "./routes-planning";
 import { registerExecutionRoutes } from "./routes-execution";
 import { registerCollaborationRoutes } from "./routes-collaboration";
 import { registerIntegrationRoutes } from "./routes-integrations";
+import { registerAiRoutes } from "./routes-ai";
+import { registerAgileRoutes } from "./routes-agile";
 
 interface Deps { db: Db; auth: Auth; config: Config }
 type Env = { Variables: { user: { id: string; name: string; email: string } } };
@@ -38,9 +40,14 @@ export function createApp({ db, auth, config }: Deps) {
     await next();
   });
 
-  app.get("/api/v1/config", (c) => c.json({ googleEnabled: !!config.google }));
+  app.get("/api/v1/config", (c) => c.json({ googleEnabled: !!config.google, geminiEnabled: !!config.geminiApiKey }));
   app.get("/api/v1/ai/providers", (c) =>
-    c.json({ defaultPermissions: defaultAiPermissions(), kinds: ["local-ollama", "openai-compatible", "gemini"], localPresets: LOCAL_MODEL_PRESETS }),
+    c.json({
+      defaultPermissions: defaultAiPermissions(),
+      kinds: ["local-ollama", ...(config.geminiApiKey ? ["gemini"] : [])],
+      geminiEnabled: !!config.geminiApiKey,
+      localPresets: LOCAL_MODEL_PRESETS,
+    }),
   );
 
   // Everything below needs a signed-in user.
@@ -56,6 +63,7 @@ export function createApp({ db, auth, config }: Deps) {
 
   const toDto = (p: typeof projects.$inferSelect, role: Role): ProjectDto => ({
     id: p.id, workspaceId: p.workspaceId, name: p.name, description: p.description, status: p.status, role,
+    useSprints: p.useSprints, useStoryPoints: p.useStoryPoints,
     version: p.version, createdAt: p.createdAt.toISOString(), updatedAt: p.updatedAt.toISOString(),
   });
 
@@ -91,6 +99,7 @@ export function createApp({ db, auth, config }: Deps) {
       const [project] = await tx.insert(projects).values({
         id: uuidv7(), workspaceId: own!.id, name: parsed.data.name,
         description: parsed.data.description, createdBy: user.id,
+        useSprints: parsed.data.useSprints, useStoryPoints: parsed.data.useStoryPoints,
       }).returning();
       await tx.insert(projectAccess).values({ projectId: project!.id, userId: user.id });
       await ensureMainBranch(tx, project!.id, user.id);
@@ -133,5 +142,7 @@ export function createApp({ db, auth, config }: Deps) {
   registerExecutionRoutes(app, db);
   registerCollaborationRoutes(app, db);
   registerIntegrationRoutes(app, db, config);
+  registerAiRoutes(app, db, config);
+  registerAgileRoutes(app, db);
   return app;
 }

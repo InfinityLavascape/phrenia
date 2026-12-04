@@ -4,9 +4,10 @@ import { AddEvidence, CreateSubtask, PomodoroAction, StartPomodoro, UpdateSubtas
 import { loadProject } from "./access";
 import { can } from "./authz";
 import type { Db } from "./db";
-import { activity, activityReads, evidence, pomodoroSessions, subtasks, taskExecution, tasks } from "./db/schema";
+import { activity, activityReads, branches, commits, evidence, pomodoroSessions, subtasks, taskExecution, taskExecutionEvents, tasks } from "./db/schema";
 import { problem, type AppEnv } from "./http";
 import { uuidv7 } from "./ids";
+import { ensureMainBranch, planOf } from "./planning";
 
 const taskDto = (t: typeof tasks.$inferSelect) => ({
   id: t.id, title: t.title, description: t.description, source: t.source, createdAt: t.createdAt.toISOString(),
@@ -43,24 +44,49 @@ export function registerExecutionRoutes(app: Hono<AppEnv>, db: Db) {
     if (!parsed.success) return problem(c, 400, "Invalid status", parsed.error.issues[0]?.message);
     const ifMatch = c.req.header("if-match")?.replace(/"/g, "");
     if (!ifMatch) return problem(c, 428, "If-Match header required", "Send the execution version");
-    const [current] = await db.select().from(taskExecution).where(eq(taskExecution.taskId, task.id)).limit(1);
-    const version = current?.version ?? 1;
-    if (Number(ifMatch) !== version) return problem(c, 412, "Status changed", "Reload and try again", {
-      current: { taskId: task.id, status: current?.status ?? "backlog", version, updatedAt: (current?.updatedAt ?? task.createdAt).toISOString() },
+    const result = await db.transaction(async (tx) => {
+      const [current] = await tx.select().from(taskExecution).where(eq(taskExecution.taskId, task.id)).limit(1);
+      const version = current?.version ?? 1;
+      if (Number(ifMatch) !== version) return { stale: true as const, current, version };
+      const now = new Date();
+      const [saved] = await tx.insert(taskExecution).values({
+        taskId: task.id, projectId: found.project.id, status: parsed.data.status,
+        version: current ? version + 1 : 1, updatedAt: now,
+      }).onConflictDoUpdate({
+        target: taskExecution.taskId,
+        set: { status: parsed.data.status, version: version + 1, updatedAt: now },
+        setWhere: eq(taskExecution.version, version),
+      }).returning();
+      if (!saved) {
+        const [latest] = await tx.select().from(taskExecution).where(eq(taskExecution.taskId, task.id)).limit(1);
+        return { stale: true as const, current: latest, version: latest?.version ?? 1 };
+      }
+      if ((current?.status ?? "backlog") !== saved.status) {
+        const main = await ensureMainBranch(tx, found.project.id, c.get("user").id);
+        const [head] = await tx.select().from(commits).where(eq(commits.id, main.headCommitId)).limit(1);
+        const plan = await planOf(tx, head!.plan);
+        const points = plan[task.id]?.storyPoints;
+        await tx.insert(taskExecutionEvents).values({
+          id: uuidv7(), projectId: found.project.id, taskId: task.id, userId: c.get("user").id,
+          fromStatus: current?.status ?? "backlog", toStatus: saved.status,
+          storyPoints: typeof points === "number" ? points : null,
+          occurredAt: now,
+        });
+        await tx.insert(activity).values({
+          id: uuidv7(), projectId: found.project.id, kind: "evidence", source: c.get("user").name,
+          title: `changed ${task.title} to ${saved.status.replace("_", " ")}`,
+          detail: "task status", occurredAt: now,
+        });
+      }
+      return { stale: false as const, saved };
     });
-    const [saved] = await db.insert(taskExecution).values({
-      taskId: task.id, projectId: found.project.id, status: parsed.data.status,
-      version: version + 1, updatedAt: new Date(),
-    }).onConflictDoUpdate({
-      target: taskExecution.taskId,
-      set: { status: parsed.data.status, version: version + 1, updatedAt: new Date() },
-    }).returning();
-    await db.insert(activity).values({
-      id: uuidv7(), projectId: found.project.id, kind: "evidence", source: c.get("user").name,
-      title: `changed ${task.title} to ${parsed.data.status.replace("_", " ")}`,
-      detail: "task status", occurredAt: new Date(),
+    if (result.stale) return problem(c, 412, "Status changed", "Reload and try again", {
+      current: {
+        taskId: task.id, status: result.current?.status ?? "backlog", version: result.version,
+        updatedAt: (result.current?.updatedAt ?? task.createdAt).toISOString(),
+      },
     });
-    return c.json({ taskId: task.id, status: saved!.status, version: saved!.version, updatedAt: saved!.updatedAt.toISOString() });
+    return c.json({ taskId: task.id, status: result.saved.status, version: result.saved.version, updatedAt: result.saved.updatedAt.toISOString() });
   });
 
   app.get("/api/v1/projects/:id/tasks/:tid/subtasks", async (c) => {

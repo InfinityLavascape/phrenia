@@ -12,50 +12,15 @@
     {
       "idx": 1,
       "version": "7",
-      "when": 1795948127609,
-      "tag": "0001_clammy_madame_hydra",
+      "when": 1796139808949,
+      "tag": "0008_premium_rattler",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "7",
-      "when": 1796101491049,
-      "tag": "0002_massive_diamondback",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1796119360539,
-      "tag": "0003_dear_living_mummy",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1796132174647,
-      "tag": "0004_serious_jackal",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1796133178304,
-      "tag": "0005_nifty_surge",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1796136354606,
-      "tag": "0006_regular_rick_jones",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1796136450928,
-      "tag": "0007_medical_maximus",
+      "when": 1796169277543,
+      "tag": "0009_ai_daily_usage",
       "breakpoints": true
     }
   ]

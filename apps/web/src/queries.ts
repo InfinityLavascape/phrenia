@@ -1,15 +1,179 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import {
-  BranchDto, CommitDto, CommitResultDto, ConfigDto, MeDto, PlanDto, ProjectDto, TaskDto,
+  AiPreparedDto, AiSuggestionDto, BranchDto, CommitDto, CommitResultDto, ConfigDto, MeDto, PlanDto, ProjectDto, TaskDto,
   MergePreviewDto, MergeResultDto, SubtaskDto, PomodoroSessionDto, EvidenceDto, ActivityPageDto,
   TaskExecutionDto,
-  MemberDto, InviteDto, ProjectAccessDto, AuditLogDto,
-  type CommitInput, type CreateBranch, type CreateProject, type MergeInput, type UpdateProject,
+  MemberDto, InviteDto, ProjectAccessDto, AuditLogDto, AiPreferencesDto, BacklogDto, SprintDetailDto,
+  type AiPrepareInput, type CommitInput, type CreateBranch,
+  type CreateProject, type CreateSprint, type CreateUserStory, type MergeInput, type RecordAiDecision,
+  type SprintScopeInput, type UpdateAiPreferences, type UpdateProject, type UpdateRetrospective, type UpdateSprint,
 } from "@phrenia/shared";
 import { ApiError, api } from "./api";
 
 export const useConfig = () => useQuery({ queryKey: ["config"], queryFn: () => api("/api/v1/config", ConfigDto), staleTime: Infinity });
+
+export const useAiPreferences = () => useQuery({
+  queryKey: ["ai-preferences"],
+  queryFn: () => api("/api/v1/ai/preferences", AiPreferencesDto),
+});
+
+export function useUpdateAiPreferences() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { patch: UpdateAiPreferences; version: number }) =>
+      api("/api/v1/ai/preferences", AiPreferencesDto, { method: "PUT", json: input.patch, ifMatch: input.version }),
+    onSuccess: (value) => qc.setQueryData(["ai-preferences"], value),
+  });
+}
+
+export const useAiSuggestions = (projectId: string | undefined) => useQuery({
+  queryKey: ["ai-suggestions", projectId],
+  enabled: !!projectId,
+  queryFn: () => api(`/api/v1/projects/${projectId}/ai/suggestions`, z.array(AiSuggestionDto)),
+});
+
+export function usePrepareAiSuggestion(projectId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: AiPrepareInput) =>
+      api(`/api/v1/projects/${projectId}/ai/suggestions`, z.union([AiSuggestionDto, AiPreparedDto]), { method: "POST", json: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-suggestions", projectId] }),
+  });
+}
+
+export function useSaveAiOutput(projectId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ suggestionId, output }: { suggestionId: string; output: Record<string, unknown> }) => api(
+      `/api/v1/projects/${projectId}/ai/suggestions/${suggestionId}/output`, AiSuggestionDto, { method: "POST", json: output },
+    ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-suggestions", projectId] }),
+  });
+}
+
+export function useDecideAiSuggestion(projectId: string, suggestionId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: RecordAiDecision) => api(
+      `/api/v1/projects/${projectId}/ai/suggestions/${suggestionId}/decision`, AiSuggestionDto, { method: "POST", json: input },
+    ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["ai-suggestions", projectId] });
+      qc.invalidateQueries({ queryKey: ["branches", projectId] });
+      qc.invalidateQueries({ queryKey: ["execution", projectId] });
+      qc.invalidateQueries({ queryKey: ["backlog", projectId] });
+    },
+  });
+}
+
+export const useBacklog = (projectId: string | undefined) => useQuery({
+  queryKey: ["backlog", projectId],
+  enabled: !!projectId,
+  queryFn: () => api(`/api/v1/projects/${projectId}/backlog`, BacklogDto),
+});
+
+export function useResolveCanvasReview(projectId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { objectId: string; version: string; decision: "keep_mine" | "use_canvas" }) => api(
+      `/api/v1/projects/${projectId}/integrations/canvas/objects/${input.objectId}/review`,
+      z.object({ resolved: z.literal(true) }),
+      { method: "POST", json: { decision: input.decision }, ifMatch: input.version },
+    ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["backlog", projectId] }),
+  });
+}
+
+export function useCreateBacklogTask(projectId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { title: string; description?: string }) => api(
+      `/api/v1/projects/${projectId}/backlog/tasks`, BacklogDto.shape.tasks.element, { method: "POST", json: input },
+    ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["backlog", projectId] }),
+  });
+}
+
+export function usePlanBacklogTask(projectId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (taskId: string) => api(
+      `/api/v1/projects/${projectId}/backlog/tasks/${taskId}/plan`, z.object({ taskId: z.string(), commitId: z.string() }), { method: "POST", json: {} },
+    ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["backlog", projectId] });
+      qc.invalidateQueries({ queryKey: ["branches", projectId] });
+      qc.invalidateQueries({ queryKey: ["execution", projectId] });
+    },
+  });
+}
+
+export function useCreateSprint(projectId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateSprint) => api(`/api/v1/projects/${projectId}/sprints`, BacklogDto.shape.sprints.element, { method: "POST", json: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["backlog", projectId] }),
+  });
+}
+
+export const useSprintDetail = (projectId: string | undefined, sprintId: string | undefined) => useQuery({
+  queryKey: ["sprint-detail", projectId, sprintId],
+  enabled: !!projectId && !!sprintId,
+  queryFn: () => api(`/api/v1/projects/${projectId}/sprints/${sprintId}`, SprintDetailDto),
+});
+
+export function useChangeSprintScope(projectId: string, sprintId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { patch: SprintScopeInput; version: number }) => api(
+      `/api/v1/projects/${projectId}/sprints/${sprintId}/scope`, BacklogDto.shape.sprints.element,
+      { method: "POST", json: input.patch, ifMatch: input.version },
+    ),
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["backlog", projectId] }),
+        qc.invalidateQueries({ queryKey: ["sprint-detail", projectId, sprintId] }),
+      ]);
+    },
+  });
+}
+
+export function useUpdateSprint(projectId: string, sprintId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { patch: UpdateSprint; version: number }) => api(
+      `/api/v1/projects/${projectId}/sprints/${sprintId}`, BacklogDto.shape.sprints.element,
+      { method: "PATCH", json: input.patch, ifMatch: input.version },
+    ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["backlog", projectId] });
+      qc.invalidateQueries({ queryKey: ["sprint-detail", projectId, sprintId] });
+    },
+  });
+}
+
+export function useSaveRetrospective(projectId: string, sprintId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { patch: UpdateRetrospective; version: number }) => api(
+      `/api/v1/projects/${projectId}/sprints/${sprintId}/retrospective`, BacklogDto.shape.sprints.element,
+      { method: "PATCH", json: input.patch, ifMatch: input.version },
+    ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["backlog", projectId] });
+      qc.invalidateQueries({ queryKey: ["sprint-detail", projectId, sprintId] });
+    },
+  });
+}
+
+export function useCreateStory(projectId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateUserStory) => api(`/api/v1/projects/${projectId}/user-stories`, BacklogDto.shape.stories.element, { method: "POST", json: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["backlog", projectId] }),
+  });
+}
 
 export const useMe = () =>
   useQuery({

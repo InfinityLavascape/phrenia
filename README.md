@@ -2,7 +2,7 @@
 
 Branchable planning for students and small teams: plan on one timeline, branch to try other plans, merge the one you choose, and keep what really happened (status, Pomodoro, evidence) separate from the plan.
 
-Current build: **step 7 in progress** (integrations; Canvas OAuth and connection setup are implemented, while sync/import and Google Docs/WakaTime remain). See `docs/STEP-7-CONTINUE.md` for the current handoff, `docs/ARCHITECTURE.md` for how the pieces fit, and `docs/WORKFLOW.md` for roles and QA.
+Current build: **steps 7–9 in progress**. Canvas OAuth/import, evidence list and Backlog review foundations, AI privacy/suggestion foundations, and Agile backlog/sprint foundations are implemented; Google Docs/WakaTime providers, an approved Canvas sync trigger, complete mockup coverage, and browser QA for steps 7–9 remain. See `docs/STEP-7-CONTINUE.md`, `docs/QA-STEP-8.md`, `docs/QA-STEP-9.md`, and `docs/ARCHITECTURE.md` for current status.
 
 ## Requirements (Windows)
 
@@ -25,15 +25,14 @@ corepack pnpm --filter @phrenia/api db:generate   # after changing apps/api/src/
 
 If `corepack pnpm install` stops with `ERR_PNPM_IGNORED_BUILDS`, run `corepack pnpm approve-builds esbuild` once.
 
-If the API cannot open its PGlite database under a synced folder such as OneDrive, keep the existing `apps/api/.pglite` data intact and use a local, non-synced path in the same PowerShell window:
+On Windows, the development database is stored by default at `$env:LOCALAPPDATA\Phrenia\dev-db`, outside synced folders such as OneDrive. To choose another location, set `DEV_DB_DIR` in the same PowerShell window before starting the app:
 
 ```powershell
-$env:DEV_DB_DIR = Join-Path $env:LOCALAPPDATA 'Phrenia\dev-db'
-New-Item -ItemType Directory -Force (Split-Path $env:DEV_DB_DIR) | Out-Null
+$env:DEV_DB_DIR = 'C:\phrenia-dev-db'
 corepack pnpm dev
 ```
 
-This starts a separate development database; it does not migrate or replace data in `apps/api/.pglite`.
+This setting overrides the default location. Existing data in an older `.pglite` folder is left untouched; stop the API before copying that folder to the new database location if you need to keep those local accounts.
 
 ## Layout
 
@@ -54,7 +53,7 @@ packages/ai-core/           AI provider interface, permission gate, OpenAI-compa
 
 ## Development data
 
-In development the database is a folder (`apps/api/.pglite` by default) that keeps your accounts between runs. Copy `.env.example` to `apps/api/.env` to change settings. Google sign-in is optional: see `docs/GOOGLE-SIGNIN.md`.
+In development the database is a folder that keeps your accounts between runs (on Windows, `%LOCALAPPDATA%\Phrenia\dev-db` by default). Copy `.env.example` to `apps/api/.env` to change settings. Google sign-in is optional: see `docs/GOOGLE-SIGNIN.md`.
 
 ## Updating from a new zip
 

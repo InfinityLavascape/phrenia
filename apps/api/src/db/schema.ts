@@ -72,6 +72,8 @@ export const projects = pgTable("projects", {
   description: text("description").notNull().default(""),
   /** Projects are archived, never deleted: history and evidence stay. */
   status: text("status", { enum: ["active", "archived"] }).notNull().default("active"),
+  useSprints: boolean("use_sprints").notNull().default(false),
+  useStoryPoints: boolean("use_story_points").notNull().default(false),
   createdBy: text("created_by").notNull().references(() => user.id),
   createdAt: ts("created_at"),
   updatedAt: ts("updated_at"),
@@ -134,6 +136,17 @@ export const taskExecution = pgTable("task_execution", {
   version: integer("version").notNull().default(1),
   updatedAt: ts("updated_at"),
 }, (t) => [index("task_execution_project_idx").on(t.projectId)]);
+
+export const taskExecutionEvents = pgTable("task_execution_events", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  taskId: text("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id),
+  fromStatus: text("from_status", { enum: ["backlog", "planned", "in_progress", "review", "done"] }),
+  toStatus: text("to_status", { enum: ["backlog", "planned", "in_progress", "review", "done"] }).notNull(),
+  storyPoints: integer("story_points"),
+  occurredAt: ts("occurred_at"),
+}, (t) => [index("task_execution_events_sprint_idx").on(t.projectId, t.occurredAt)]);
 
 export const subtasks = pgTable("subtasks", {
   id: text("id").primaryKey(),
@@ -306,3 +319,82 @@ export const integrationSyncRuns = pgTable("integration_sync_runs", {
   unique("integration_sync_runs_idempotency_uq").on(t.connectionId, t.idempotencyKey),
   index("integration_sync_runs_connection_idx").on(t.connectionId, t.startedAt),
 ]);
+
+export const aiPreferences = pgTable("ai_preferences", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  permissions: jsonb("permissions").$type<Record<string, boolean>>().notNull().default({}),
+  provider: text("provider", { enum: ["local-ollama", "openai-compatible", "gemini"] }).notNull().default("local-ollama"),
+  localModel: text("local_model").notNull().default("gemma4:e2b"),
+  keepChatText: boolean("keep_chat_text").notNull().default(false),
+  dailyLimit: integer("daily_limit").notNull().default(20),
+  version: integer("version").notNull().default(1),
+  updatedAt: ts("updated_at"),
+});
+
+export const aiDailyUsage = pgTable("ai_daily_usage", {
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  day: text("day").notNull(),
+  used: integer("used").notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.userId, t.day] })]);
+
+export const aiSuggestions = pgTable("ai_suggestions", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  requesterId: text("requester_id").notNull().references(() => user.id),
+  kind: text("kind", { enum: ["estimate", "prioritize", "explain_conflict", "draft_branch"] }).notNull(),
+  taskId: text("task_id").references(() => tasks.id, { onDelete: "set null" }),
+  provider: text("provider", { enum: ["local-ollama", "openai-compatible", "gemini"] }).notNull(),
+  decision: text("decision", { enum: ["open", "accepted", "modified", "rejected", "failed"] }).notNull().default("open"),
+  scopes: jsonb("scopes").$type<string[]>().notNull().default([]),
+  output: jsonb("output").$type<Record<string, unknown> | null>(),
+  chatText: text("chat_text"),
+  resultBranchId: text("result_branch_id").references(() => branches.id, { onDelete: "set null" }),
+  promptHash: text("prompt_hash").notNull(),
+  createdAt: ts("created_at"),
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+}, (t) => [index("ai_suggestions_requester_day_idx").on(t.requesterId, t.createdAt)]);
+
+export const sprints = pgTable("sprints", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  goal: text("goal").notNull().default(""),
+  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+  status: text("status", { enum: ["planned", "active", "completed"] }).notNull().default("planned"),
+  retrospective: text("retrospective").notNull().default(""),
+  version: integer("version").notNull().default(1),
+  createdBy: text("created_by").notNull().references(() => user.id),
+  createdAt: ts("created_at"),
+  updatedAt: ts("updated_at"),
+}, (t) => [index("sprints_project_dates_idx").on(t.projectId, t.startsAt)]);
+
+export const sprintTasks = pgTable("sprint_tasks", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  sprintId: text("sprint_id").notNull().references(() => sprints.id, { onDelete: "cascade" }),
+  taskId: text("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  addedBy: text("added_by").notNull().references(() => user.id),
+  addedAt: ts("added_at"),
+  removedAt: timestamp("removed_at", { withTimezone: true }),
+  storyPointsAtScope: integer("story_points_at_scope"),
+}, (t) => [
+  index("sprint_tasks_scope_idx").on(t.sprintId, t.addedAt),
+  index("sprint_tasks_project_task_idx").on(t.projectId, t.taskId, t.removedAt),
+]);
+
+export const userStories = pgTable("user_stories", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  createdBy: text("created_by").notNull().references(() => user.id),
+  createdAt: ts("created_at"),
+  updatedAt: ts("updated_at"),
+}, (t) => [index("user_stories_project_idx").on(t.projectId)]);
+
+export const storyTasks = pgTable("story_tasks", {
+  storyId: text("story_id").notNull().references(() => userStories.id, { onDelete: "cascade" }),
+  taskId: text("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  createdAt: ts("created_at"),
+}, (t) => [primaryKey({ columns: [t.storyId, t.taskId] }), index("story_tasks_task_idx").on(t.taskId)]);

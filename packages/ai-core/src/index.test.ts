@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { defaultAiPermissions } from "@phrenia/shared";
 import {
   AiDisabledError, EstimateOutput, LOCAL_MODEL_PRESETS, buildEstimateRequest, detectOllama,
+  buildConflictExplanationRequest, buildDraftBranchRequest, buildPriorityRequest,
   isValidModelTag, minimizeInput, ollamaProvider, openAiCompatible, parseModelJson, pullModel,
 } from "./index";
 
@@ -22,7 +23,7 @@ describe("minimizeInput", () => {
     const out = minimizeInput(perm, raw);
     expect(out).not.toHaveProperty("email");
     expect(out).not.toHaveProperty("documentText");
-    expect(out).toHaveProperty("pomodoroHistory");
+    expect(out.pomodoroHistory).toEqual([{ minutes: 25 }]);
   });
 });
 
@@ -37,6 +38,22 @@ describe("parseModelJson", () => {
 });
 
 describe("providers", () => {
+  it("builds validated, non-mutating requests for each suggestion type", () => {
+    expect(buildPriorityRequest({ title: "calc" }).task).toBe("prioritize");
+    expect(buildConflictExplanationRequest({ conflicts: [] }).system).toMatch(/Do not choose a resolution/);
+    expect(buildDraftBranchRequest({ tasks: [] }).schema.safeParse({
+      name: "exam-week", description: "study prep", message: "prep", changes: [{ op: "add_task", title: "calc prep" }],
+    }).success).toBe(true);
+  });
+  it("sends a Gemini request using the API key header and validates returned JSON", async () => {
+    const f = vi.fn().mockResolvedValue(json({ candidates: [{ content: { parts: [{ text: JSON.stringify(goodEstimate) }] } }] }));
+    const { geminiProvider } = await import("./gemini");
+    const provider = geminiProvider({ apiKey: "test-key", fetch: f });
+    const result = await provider.generate(buildEstimateRequest({ title: "calc" }));
+    expect(result.usedHistory).toBe(false);
+    expect(f.mock.calls[0]![0]).toContain("gemini-2.5-flash:generateContent");
+    expect((f.mock.calls[0]![1] as RequestInit).headers).toMatchObject({ "x-goog-api-key": "test-key" });
+  });
   it("openai-compatible retries once after bad JSON, then succeeds", async () => {
     const f = vi.fn()
       .mockResolvedValueOnce(json({ choices: [{ message: { content: "not json" } }] }))

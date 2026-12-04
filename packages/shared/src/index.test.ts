@@ -21,7 +21,9 @@ describe("shared schemas", () => {
     expect(NAV_TABS.at(-1)).toBe("settings");
   });
   it("validates project input", () => {
-    expect(CreateProject.parse({ name: "  term project " })).toEqual({ name: "term project", description: "" });
+    expect(CreateProject.parse({ name: "  term project " })).toEqual({
+      name: "term project", description: "", useSprints: false, useStoryPoints: false,
+    });
     expect(() => CreateProject.parse({ name: "   " })).toThrow();
     expect(() => UpdateProject.parse({})).toThrow();
     expect(UpdateProject.parse({ status: "archived" })).toEqual({ status: "archived" });

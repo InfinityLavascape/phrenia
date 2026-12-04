@@ -8,7 +8,7 @@ export class ApiError extends Error {
 }
 
 /** Calls the API with the sign-in cookie, and checks the answer's shape. */
-export async function api<T>(path: string, schema: ZodType<T>, init: RequestInit & { json?: unknown; ifMatch?: number } = {}, doFetch: typeof fetch = fetch): Promise<T> {
+export async function api<T>(path: string, schema: ZodType<T>, init: RequestInit & { json?: unknown; ifMatch?: number | string } = {}, doFetch: typeof fetch = fetch): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.json !== undefined) headers.set("content-type", "application/json");
   if (init.ifMatch !== undefined) headers.set("if-match", `"${init.ifMatch}"`);

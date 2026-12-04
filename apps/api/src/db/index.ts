@@ -1,3 +1,5 @@
+import { mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
@@ -6,6 +8,7 @@ import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import { migrate as migratePg } from "drizzle-orm/node-postgres/migrator";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import pg from "pg";
+import { clearStaleLock } from "./lock";
 import * as schema from "./schema";
 
 export type Db = PgDatabase<any, typeof schema>;
@@ -24,6 +27,10 @@ export async function createDb(opts: { databaseUrl?: string; devDbDir?: string }
     const db = drizzlePg(pool, { schema });
     await migratePg(db, { migrationsFolder });
     return { db, close: () => pool.end() };
+  }
+  if (opts.devDbDir) {
+    await mkdir(dirname(opts.devDbDir), { recursive: true });
+    await clearStaleLock(opts.devDbDir);
   }
   const client = new PGlite(opts.devDbDir || undefined);
   const db = drizzlePglite(client, { schema });

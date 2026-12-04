@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  CanvasCourseDto, CanvasSettingsInput, IntegrationConnectionDto, type ProjectDto,
+  CanvasCourseDto, CanvasSettingsInput, IntegrationConnectionDto, IntegrationEvidenceDto, type ProjectDto,
 } from "@phrenia/shared";
 import { z } from "zod";
 import { api, ApiError } from "./api";
@@ -14,6 +14,7 @@ const emptySettings: CanvasSettings = { selectedCourseIds: [], deadlineRule: "as
 
 export default function IntegrationsPage({ project }: { project: ProjectDto }) {
   const queryClient = useQueryClient();
+  const [evidenceFilter, setEvidenceFilter] = useState<"all" | "docs" | "wakatime">("all");
   const [message, setMessage] = useState(() => {
     const code = new URLSearchParams(window.location.search).get("integrationError");
     return code ? `Canvas connection failed (${code.replaceAll("_", " ")}). Try again.` : "";
@@ -21,6 +22,20 @@ export default function IntegrationsPage({ project }: { project: ProjectDto }) {
   const connections = useQuery({
     queryKey: ["integrations", project.id],
     queryFn: () => api(`/api/v1/projects/${project.id}/integrations`, connectionList),
+  });
+  const integrationEvidence = useQuery({
+    queryKey: ["integration-evidence", project.id],
+    queryFn: () => api(`/api/v1/projects/${project.id}/integrations/evidence`, z.array(IntegrationEvidenceDto)),
+  });
+  const undoEvidence = useMutation({
+    mutationFn: (item: IntegrationEvidenceDto) => api(
+      `/api/v1/projects/${project.id}/tasks/${item.taskId}/evidence/${item.id}`, z.void(), { method: "DELETE" },
+    ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["integration-evidence", project.id] });
+      await queryClient.invalidateQueries({ queryKey: ["evidence"] });
+    },
+    onError: (error) => setMessage(error instanceof Error ? error.message : "Could not undo this evidence"),
   });
   const canvas = connections.data?.find((item) => item.provider === "canvas");
   const connected = canvas?.status === "connected";
@@ -174,9 +189,31 @@ export default function IntegrationsPage({ project }: { project: ProjectDto }) {
       <aside aria-labelledby="evidence-heading">
         <div className="integration-evidence-heading">
           <h2 id="evidence-heading" className="dim">evidence from connections</h2>
-          <span className="dim small">all · docs · wakatime</span>
+          <div className="integration-evidence-filters" role="group" aria-label="Filter evidence">
+            {(["all", "docs", "wakatime"] as const).map((filter) => (
+              <button key={filter} type="button" aria-pressed={evidenceFilter === filter}
+                onClick={() => setEvidenceFilter(filter)}>{filter}</button>
+            ))}
+          </div>
         </div>
-        <p className="dim small">No connection evidence yet. Activity is shown here after a provider sync.</p>
+        {integrationEvidence.isPending && <p role="status" className="dim small">loading connection evidence...</p>}
+        {integrationEvidence.isError && <p role="alert" className="err small">Could not load evidence: {integrationEvidence.error.message}</p>}
+        {integrationEvidence.data && (() => {
+          const visible = integrationEvidence.data.filter((item) => evidenceFilter === "all" || item.kind === evidenceFilter);
+          return visible.length ? visible.map((item) => (
+            <div className="integration-evidence-item" key={item.id}>
+              <span className="dim small">{new Date(item.occurredAt).toLocaleDateString()}</span>
+              <div><span className="chip">via {item.kind}</span>{item.text}
+                <div className="dim small">attached to <a href={`#/task/${item.taskId}`}>{item.taskTitle}</a>
+                  {item.undoable && <button type="button" className="integration-undo"
+                    aria-label={`Undo evidence for ${item.taskTitle}`} disabled={undoEvidence.isPending}
+                    onClick={() => undoEvidence.mutate(item)}>undo</button>}
+                </div>
+              </div>
+            </div>
+          )) : <p className="dim small">{evidenceFilter === "all" ? "No connection evidence yet. Activity is shown here after a provider sync." : `No ${evidenceFilter} evidence yet.`}</p>;
+        })()}
+        {undoEvidence.isError && <p role="alert" className="err small">{undoEvidence.error.message}</p>}
         <p className="dim small integration-disclaimer">Evidence from connections is labeled by source and can be undone. No activity does not mean no progress.</p>
       </aside>
     </div>

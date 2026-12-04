@@ -155,6 +155,14 @@ describe("Canvas integration API", () => {
     failCanvasQuizzes = false;
     canvasAssignments = [{ id: 21, title: "Essay", due_at: "2026-12-01T10:00:00Z" }];
     expect(failedSync.status).toBe(502);
+    const syncHistory = await app.request(`${base}/sync-runs?limit=10`, { headers: as(cookie) });
+    expect(syncHistory.status).toBe(200);
+    expect(await syncHistory.json()).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: firstResult.id, status: "completed", objectsSeen: 2, objectsCreated: 2 }),
+      expect.objectContaining({ provider: "canvas", status: "failed" }),
+    ]));
+    const invalidSyncHistory = await app.request(`${base}/sync-runs?limit=101`, { headers: as(cookie) });
+    expect(invalidSyncHistory.status).toBe(400);
     const [failedRun] = await db.select().from(schema.integrationSyncRuns).where(and(
       eq(schema.integrationSyncRuns.connectionId, stored!.id),
       eq(schema.integrationSyncRuns.status, "failed"),
@@ -169,6 +177,23 @@ describe("Canvas integration API", () => {
     ));
     expect(canvasTasks).toHaveLength(2);
     const assignmentTask = canvasTasks.find((task) => task.title === "Essay")!;
+    const evidenceId = "docs-evidence-for-essay";
+    await db.insert(schema.evidence).values({
+      id: evidenceId, projectId: project.id, taskId: assignmentTask.id, kind: "docs",
+      text: "document edited 3 times", occurredAt: new Date(), undoable: true, createdBy: stored!.ownerId,
+    });
+    const integrationEvidence = await app.request(`${base}/evidence`, { headers: as(cookie) });
+    expect(integrationEvidence.status).toBe(200);
+    expect(await integrationEvidence.json()).toEqual([
+      expect.objectContaining({ id: evidenceId, taskId: assignmentTask.id, taskTitle: "Essay", kind: "docs", undoable: true }),
+    ]);
+    const undoneEvidence = await app.request(
+      `/api/v1/projects/${project.id}/tasks/${assignmentTask.id}/evidence/${evidenceId}`,
+      { method: "DELETE", headers: as(cookie) },
+    );
+    expect(undoneEvidence.status).toBe(204);
+    const emptyEvidence = await app.request(`${base}/evidence`, { headers: as(cookie) });
+    expect(await emptyEvidence.json()).toEqual([]);
     const branchesResponse = await app.request(`/api/v1/projects/${project.id}/branches`, { headers: as(cookie) });
     const mainBranch = (await branchesResponse.json() as { id: string; headCommitId: string; isMain: boolean }[])
       .find((branch) => branch.isMain)!;
@@ -192,25 +217,91 @@ describe("Canvas integration API", () => {
     const planAfterConflict = await app.request(`/api/v1/projects/${project.id}/branches/${mainBranch.id}/plan`, { headers: as(cookie) });
     expect((await planAfterConflict.json() as { tasks: { task: { id: string }; fields: { deadline?: string } }[] })
       .tasks.find((task) => task.task.id === assignmentTask.id)?.fields.deadline).toBe("2026-12-05T10:00:00Z");
+    const backlogReviewResponse = await app.request(`/api/v1/projects/${project.id}/backlog`, { headers: as(cookie) });
+    const backlogReview = await backlogReviewResponse.json() as {
+      canvasReviews: {
+        objectId: string; version: string; taskId: string; taskTitle: string;
+        previousDeadline: string | null; currentDeadline: string | null; incomingDeadline: string | null;
+      }[];
+    };
+    const review = backlogReview.canvasReviews.find((item) => item.objectId === assignmentObject!.id)!;
+    expect(review).toMatchObject({
+      taskId: assignmentTask.id,
+      taskTitle: "Essay",
+      previousDeadline: "2026-12-01T10:00:00Z",
+      currentDeadline: "2026-12-05T10:00:00Z",
+      incomingDeadline: "2026-12-02T10:00:00Z",
+    });
+    const noReviewVersion = await app.request(
+      `${base}/canvas/objects/${review.objectId}/review`,
+      json({ decision: "keep_mine" }, cookie),
+    );
+    expect(noReviewVersion.status).toBe(428);
+    const staleReview = await app.request(
+      `${base}/canvas/objects/${review.objectId}/review`,
+      json({ decision: "keep_mine" }, cookie, "POST", { "if-match": '"stale"' }),
+    );
+    expect(staleReview.status).toBe(412);
+    const keepMine = await app.request(
+      `${base}/canvas/objects/${review.objectId}/review`,
+      json({ decision: "keep_mine" }, cookie, "POST", { "if-match": `"${review.version}"` }),
+    );
+    expect(keepMine.status).toBe(200);
+    expect(await keepMine.json()).toEqual({ resolved: true });
+    const [keptObject] = await db.select().from(schema.integrationObjects).where(eq(schema.integrationObjects.id, review.objectId));
+    expect(keptObject).toMatchObject({
+      status: "active", pendingSnapshot: null,
+      sourceSnapshot: { dueAt: "2026-12-02T10:00:00Z" },
+    });
+    const planAfterKeepMine = await app.request(`/api/v1/projects/${project.id}/branches/${mainBranch.id}/plan`, { headers: as(cookie) });
+    expect((await planAfterKeepMine.json() as { tasks: { task: { id: string }; fields: { deadline?: string } }[] })
+      .tasks.find((task) => task.task.id === assignmentTask.id)?.fields.deadline).toBe("2026-12-05T10:00:00Z");
 
     const repeatedSync = await app.request(`${base}/canvas/sync`, json({}, cookie, "POST", { "idempotency-key": "canvas-sync-repeat" }));
     expect(repeatedSync.status).toBe(200);
     expect(await db.select().from(schema.tasks).where(and(
       eq(schema.tasks.projectId, project.id), eq(schema.tasks.source, "canvas"),
     ))).toHaveLength(2);
+    await db.update(schema.tasks).set({ title: "My essay" }).where(eq(schema.tasks.id, assignmentTask.id));
+    canvasAssignments = [{ id: 21, title: "Essay revised", due_at: "2026-12-03T10:00:00Z" }];
+    const secondConflictSync = await app.request(`${base}/canvas/sync`, json({}, cookie, "POST", { "idempotency-key": "canvas-sync-second-conflict" }));
+    expect(secondConflictSync.status).toBe(200);
+    const secondBacklogResponse = await app.request(`/api/v1/projects/${project.id}/backlog`, { headers: as(cookie) });
+    const secondBacklog = await secondBacklogResponse.json() as { canvasReviews: typeof backlogReview.canvasReviews };
+    const secondReview = secondBacklog.canvasReviews.find((item) => item.objectId === assignmentObject!.id)!;
+    expect(secondReview).toMatchObject({
+      taskTitle: "My essay", previousTitle: "Essay", incomingTitle: "Essay revised",
+      incomingDeadline: "2026-12-03T10:00:00Z",
+    });
+    const useCanvasReview = await app.request(
+      `${base}/canvas/objects/${secondReview.objectId}/review`,
+      json({ decision: "use_canvas" }, cookie, "POST", { "if-match": `"${secondReview.version}"` }),
+    );
+    expect(useCanvasReview.status).toBe(200);
+    const [usedCanvasObject] = await db.select().from(schema.integrationObjects).where(eq(schema.integrationObjects.id, secondReview.objectId));
+    expect(usedCanvasObject).toMatchObject({
+      status: "active", pendingSnapshot: null,
+      sourceSnapshot: { dueAt: "2026-12-03T10:00:00Z" },
+    });
+    const planAfterManualUse = await app.request(`/api/v1/projects/${project.id}/branches/${mainBranch.id}/plan`, { headers: as(cookie) });
+    expect((await planAfterManualUse.json() as { tasks: { task: { id: string }; fields: { deadline?: string } }[] })
+      .tasks.find((task) => task.task.id === assignmentTask.id)?.fields.deadline).toBe("2026-12-03T10:00:00Z");
+    const [taskAfterManualUse] = await db.select().from(schema.tasks).where(eq(schema.tasks.id, assignmentTask.id));
+    expect(taskAfterManualUse?.title).toBe("Essay revised");
     const useCanvasSettings = await app.request(`${base}/canvas/settings`, json(
       { selectedCourseIds: [11], deadlineRule: "use_canvas" }, cookie, "PUT", { "if-match": '"3"' },
     ));
     expect(useCanvasSettings.status).toBe(200);
+    canvasAssignments = [{ id: 21, title: "Essay revised", due_at: "2026-12-04T10:00:00Z" }];
     const resolvedSync = await app.request(`${base}/canvas/sync`, json({}, cookie, "POST", { "idempotency-key": "canvas-sync-resolve" }));
     expect(resolvedSync.status).toBe(200);
     const [resolvedObject] = await db.select().from(schema.integrationObjects).where(eq(schema.integrationObjects.id, assignmentObject!.id));
     expect(resolvedObject).toMatchObject({ status: "active", pendingSnapshot: null });
     const planAfterResolution = await app.request(`/api/v1/projects/${project.id}/branches/${mainBranch.id}/plan`, { headers: as(cookie) });
     expect((await planAfterResolution.json() as { tasks: { task: { id: string }; fields: { deadline?: string } }[] })
-      .tasks.find((task) => task.task.id === assignmentTask.id)?.fields.deadline).toBe("2026-12-02T10:00:00Z");
+      .tasks.find((task) => task.task.id === assignmentTask.id)?.fields.deadline).toBe("2026-12-04T10:00:00Z");
 
-    canvasAssignments = [{ id: 21, title: "Essay", due_at: null }];
+    canvasAssignments = [{ id: 21, title: "Essay revised", due_at: null }];
     const clearedDeadlineSync = await app.request(`${base}/canvas/sync`, json(
       {}, cookie, "POST", { "idempotency-key": "canvas-sync-clear-deadline" },
     ));
@@ -260,5 +351,15 @@ describe("Canvas integration API", () => {
       {}, viewerCookie, "POST", { "idempotency-key": "viewer-sync" },
     ));
     expect(viewerSync.status).toBe(403);
+    const viewerReview = await app.request(
+      `${base}/canvas/objects/${assignmentObject!.id}/review`,
+      json({ decision: "keep_mine" }, viewerCookie, "POST", { "if-match": '"review-version"' }),
+    );
+    expect(viewerReview.status).toBe(403);
+    const outsiderReview = await app.request(
+      `${base}/canvas/objects/${assignmentObject!.id}/review`,
+      json({ decision: "keep_mine" }, outsider, "POST", { "if-match": '"review-version"' }),
+    );
+    expect(outsiderReview.status).toBe(404);
   });
 });

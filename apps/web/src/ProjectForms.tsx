@@ -44,7 +44,7 @@ export function ProjectRows({ project }: { project: ProjectDto }) {
   const canEdit = project.role === "owner" || project.role === "editor";
   const canArchive = project.role === "owner";
 
-  async function run(patch: { name?: string; status?: "active" | "archived" }, message: string) {
+  async function run(patch: { name?: string; status?: "active" | "archived"; useSprints?: boolean; useStoryPoints?: boolean }, message: string) {
     setError(""); setDone("");
     try { await update.mutateAsync({ patch, version: project.version }); setDone(message); }
     catch (err) {
@@ -69,6 +69,16 @@ export function ProjectRows({ project }: { project: ProjectDto }) {
             {canEdit && <button type="submit" disabled={update.isPending}>save</button>}
           </form>
         </div>
+        <label className="sr">
+          <span>use sprints<span className="d">optional. sprints are not branches.</span></span>
+          <input type="checkbox" checked={project.useSprints} disabled={!canEdit || update.isPending}
+            onChange={(event) => void run({ useSprints: event.target.checked }, "Saved")} />
+        </label>
+        <label className="sr">
+          <span>use story points<span className="d">scale 1, 2, 3, 5, 8. stored apart from hour estimates.</span></span>
+          <input type="checkbox" checked={project.useStoryPoints} disabled={!canEdit || update.isPending}
+            onChange={(event) => void run({ useStoryPoints: event.target.checked }, "Saved")} />
+        </label>
         {canArchive && (
           <div className="sr">
             <div>archive project<div className="d">archived projects keep every commit, status and piece of evidence.</div></div>

@@ -1,16 +1,21 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, lt, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { CanvasSettingsInput } from "@phrenia/shared";
+import { CanvasReviewDecisionInput, CanvasSettingsInput } from "@phrenia/shared";
 import { loadProject } from "./access";
 import { can } from "./authz";
 import type { Config } from "./config";
 import type { Db } from "./db";
-import { integrationConnections, integrationOAuthStates, integrationSyncRuns } from "./db/schema";
+import {
+  branches, commits, evidence, integrationConnections, integrationObjects,
+  integrationOAuthStates, integrationSyncRuns, tasks,
+} from "./db/schema";
 import { problem, type AppEnv } from "./http";
 import { decryptSecret, encryptSecret, type EncryptedSecret } from "./integrations/crypto";
 import { CanvasApiError, CanvasClient } from "./integrations/canvas";
-import { syncCanvas } from "./integrations/canvas-sync";
+import { parseCanvasSnapshot, syncCanvas } from "./integrations/canvas-sync";
+import { hashFields } from "./canonical";
+import { commitChangesInTransaction, ensureMainBranch, planOf, PlanError } from "./planning";
 import { uuidv7 } from "./ids";
 
 type OAuthToken = { access_token: string; refresh_token?: string; expires_in?: number; scope?: string };
@@ -126,6 +131,146 @@ export function registerIntegrationRoutes(app: Hono<AppEnv>, db: Db, config: Con
         settings: row?.settings ?? {},
       };
     }));
+  });
+
+  app.get("/api/v1/projects/:id/integrations/sync-runs", async (c) => {
+    const found = await findProject(c.get("user").id, c.req.param("id"));
+    if (!found || !can(found.role, "integration:read")) return problem(c, 404, "Project not found");
+    const limit = Number(c.req.query("limit") ?? 20);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      return problem(c, 400, "Invalid limit", "Use a value from 1 to 100");
+    }
+    const rows = await db.select({ run: integrationSyncRuns, provider: integrationConnections.provider })
+      .from(integrationSyncRuns)
+      .innerJoin(integrationConnections, eq(integrationSyncRuns.connectionId, integrationConnections.id))
+      .where(and(
+        eq(integrationConnections.projectId, found.project.id),
+        eq(integrationConnections.ownerId, c.get("user").id),
+      ))
+      .orderBy(desc(integrationSyncRuns.startedAt))
+      .limit(limit);
+    return c.json(rows.map(({ run, provider }) => ({
+      id: run.id, provider, status: run.status, objectsSeen: run.objectsSeen,
+      objectsCreated: run.objectsCreated, objectsUpdated: run.objectsUpdated,
+      missing: run.objectsMissing, error: run.error,
+      startedAt: run.startedAt.toISOString(), completedAt: run.completedAt?.toISOString() ?? null,
+    })));
+  });
+
+  app.get("/api/v1/projects/:id/integrations/evidence", async (c) => {
+    const found = await findProject(c.get("user").id, c.req.param("id"));
+    if (!found || !can(found.role, "integration:read")) return problem(c, 404, "Project not found");
+    const limit = Number(c.req.query("limit") ?? 30);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      return problem(c, 400, "Invalid limit", "Use a value from 1 to 100");
+    }
+    const rows = await db.select({ item: evidence, taskTitle: tasks.title })
+      .from(evidence)
+      .innerJoin(tasks, eq(evidence.taskId, tasks.id))
+      .where(and(
+        eq(evidence.projectId, found.project.id),
+        inArray(evidence.kind, ["docs", "wakatime"]),
+      ))
+      .orderBy(desc(evidence.occurredAt))
+      .limit(limit);
+    return c.json(rows.map(({ item, taskTitle }) => ({
+      id: item.id, taskId: item.taskId, taskTitle, kind: item.kind, text: item.text,
+      occurredAt: item.occurredAt.toISOString(), undoable: item.undoable,
+      createdAt: item.createdAt.toISOString(),
+    })));
+  });
+
+  app.post("/api/v1/projects/:id/integrations/canvas/objects/:oid/review", async (c) => {
+    const found = await findProject(c.get("user").id, c.req.param("id"));
+    if (!found) return problem(c, 404, "Project not found");
+    if (!can(found.role, "integration:manage") || !can(found.role, "plan:edit")) {
+      return problem(c, 403, "Your role cannot resolve Canvas changes");
+    }
+    const parsed = CanvasReviewDecisionInput.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return problem(c, 400, "Invalid Canvas review decision", parsed.error.issues[0]?.message);
+    const ifMatch = c.req.header("if-match")?.trim().replace(/^"|"$/g, "");
+    if (!ifMatch) return problem(c, 428, "If-Match header required", "Reload the Canvas review before deciding");
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [row] = await tx.select({ object: integrationObjects, task: tasks })
+          .from(integrationObjects)
+          .innerJoin(integrationConnections, eq(integrationObjects.connectionId, integrationConnections.id))
+          .innerJoin(tasks, eq(integrationObjects.taskId, tasks.id))
+          .where(and(
+            eq(integrationObjects.id, c.req.param("oid")),
+            eq(integrationConnections.projectId, found.project.id),
+            eq(integrationConnections.provider, "canvas"),
+          ))
+          .limit(1);
+        if (!row) return { error: "not_found" as const };
+        if (row.object.status !== "needs_review" || !row.object.pendingSnapshot) {
+          return { error: "not_pending" as const };
+        }
+        if (hashFields(row.object.pendingSnapshot) !== ifMatch) return { error: "stale" as const };
+
+        const pending = parseCanvasSnapshot(row.object.pendingSnapshot);
+        const [updated] = await tx.update(integrationObjects).set({
+          contentHash: hashFields(pending),
+          sourceSnapshot: pending,
+          pendingSnapshot: null,
+          status: "active",
+          updatedAt: new Date(),
+        }).where(and(
+          eq(integrationObjects.id, row.object.id),
+          eq(integrationObjects.status, "needs_review"),
+          eq(integrationObjects.pendingSnapshot, row.object.pendingSnapshot),
+        )).returning({ id: integrationObjects.id });
+        if (!updated) return { error: "stale" as const };
+
+        if (parsed.data.decision === "use_canvas") {
+          const main = await ensureMainBranch(tx, found.project.id, c.get("user").id);
+          const [head] = await tx.select().from(commits).where(eq(commits.id, main.headCommitId)).limit(1);
+          if (!head) throw new Error("Canvas review could not find the main branch head");
+          const mainPlan = await planOf(tx, head.plan);
+          const plan = mainPlan[row.task.id];
+          const changes: Parameters<typeof commitChangesInTransaction>[1]["input"]["changes"] = [];
+          if (plan) {
+            if (plan.deadline !== pending.dueAt || (pending.dueAt !== null && plan.isDateOnly !== false)) {
+              changes.push({
+                op: "set_fields", taskId: row.task.id,
+                fields: { deadline: pending.dueAt, isDateOnly: pending.dueAt === null ? null : false },
+              });
+            }
+          } else if (pending.dueAt !== null) {
+            changes.push({
+              op: "add_to_plan", taskId: row.task.id,
+              fields: { deadline: pending.dueAt, isDateOnly: false },
+            });
+          }
+          if (changes.length) {
+            await commitChangesInTransaction(tx, {
+              projectId: found.project.id,
+              branchId: main.id,
+              userId: c.get("user").id,
+              input: {
+                baseCommitId: head.id,
+                message: "used Canvas values for a task",
+                changes,
+              },
+            });
+          }
+          const title = pending.title.trim().slice(0, 120);
+          if (title !== row.task.title) {
+            await tx.update(tasks).set({ title }).where(eq(tasks.id, row.task.id));
+          }
+        }
+
+        return { error: null };
+      });
+      if (result.error === "not_found") return problem(c, 404, "Canvas change not found");
+      if (result.error === "not_pending") return problem(c, 409, "Canvas change no longer needs review");
+      if (result.error === "stale") return problem(c, 412, "Canvas change has moved", "Reload the review and try again");
+      return c.json({ resolved: true });
+    } catch (error) {
+      if (error instanceof PlanError) return problem(c, error.status, "Could not apply Canvas values", error.message);
+      throw error;
+    }
   });
 
   app.post("/api/v1/projects/:id/integrations/canvas/connect", async (c) => {

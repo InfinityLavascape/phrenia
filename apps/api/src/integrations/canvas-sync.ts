@@ -10,7 +10,7 @@ import { uuidv7 } from "../ids";
 import type { CanvasClient, CanvasItem } from "./canvas";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
-type Snapshot = {
+export type CanvasSnapshot = {
   courseId: number;
   title: string;
   dueAt: string | null;
@@ -21,7 +21,7 @@ function importedTitle(title: string): string {
   return title.trim().slice(0, 120);
 }
 
-function snapshotFor(item: CanvasItem, courseId: number): Snapshot {
+function snapshotFor(item: CanvasItem, courseId: number): CanvasSnapshot {
   if (!Number.isSafeInteger(item.id) || item.id < 1 || typeof item.title !== "string" || !item.title.trim()) {
     throw new Error("Canvas returned an assignment or quiz without a valid id and title");
   }
@@ -36,14 +36,21 @@ function snapshotFor(item: CanvasItem, courseId: number): Snapshot {
   };
 }
 
-function readSnapshot(value: Record<string, unknown>): Snapshot | null {
+function readSnapshot(value: Record<string, unknown>): CanvasSnapshot | null {
   const { courseId, title, dueAt, url } = value;
   if (
-    typeof courseId !== "number" || typeof title !== "string" ||
-    (dueAt !== null && typeof dueAt !== "string") ||
+    typeof courseId !== "number" || !Number.isSafeInteger(courseId) || courseId < 1 ||
+    typeof title !== "string" || !title.trim() ||
+    (dueAt !== null && (typeof dueAt !== "string" || !Number.isFinite(Date.parse(dueAt)))) ||
     (url !== null && typeof url !== "string")
   ) return null;
   return { courseId, title, dueAt, url };
+}
+
+export function parseCanvasSnapshot(value: Record<string, unknown> | null): CanvasSnapshot {
+  const snapshot = value ? readSnapshot(value) : null;
+  if (!snapshot) throw new Error("Stored Canvas snapshot is invalid");
+  return snapshot;
 }
 
 function externalId(kind: "assignment" | "quiz", courseId: number, itemId: number): string {
@@ -60,7 +67,7 @@ async function applyItems(
     connectionId: string;
     projectId: string;
     userId: string;
-    items: { externalId: string; kind: "canvas_assignment" | "canvas_quiz"; snapshot: Snapshot }[];
+    items: { externalId: string; kind: "canvas_assignment" | "canvas_quiz"; snapshot: CanvasSnapshot }[];
     selectedCourseIds: number[];
     deadlineRule: CanvasSettingsInput["deadlineRule"];
   },
@@ -82,12 +89,12 @@ async function applyItems(
   const taskById = new Map(linkedTasks.map((task) => [task.id, task]));
   const seen = new Set<string>();
   const changes: Parameters<typeof commitChangesInTransaction>[1]["input"]["changes"] = [];
-  const newObjects: { externalId: string; kind: "canvas_assignment" | "canvas_quiz"; snapshot: Snapshot; taskIndex: number }[] = [];
+  const newObjects: { externalId: string; kind: "canvas_assignment" | "canvas_quiz"; snapshot: CanvasSnapshot; taskIndex: number }[] = [];
   const objectUpdates: {
     id: string;
     contentHash: string;
     sourceSnapshot: Record<string, unknown>;
-    pendingSnapshot: Snapshot | null;
+    pendingSnapshot: CanvasSnapshot | null;
     status: "active" | "needs_review";
   }[] = [];
   let objectsUpdated = 0;
@@ -256,7 +263,7 @@ export async function syncCanvas(
     client: CanvasClient;
   },
 ) {
-  const items: { externalId: string; kind: "canvas_assignment" | "canvas_quiz"; snapshot: Snapshot }[] = [];
+  const items: { externalId: string; kind: "canvas_assignment" | "canvas_quiz"; snapshot: CanvasSnapshot }[] = [];
   for (const courseId of options.settings.selectedCourseIds) {
     const assignments = await options.client.listAssignments(courseId);
     const quizzes = await options.client.listQuizzes(courseId);

@@ -1,13 +1,17 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 export interface Config {
   port: number;
   /** Address people use in the browser for redirects and trusted origins. */
   publicUrl: string;
   apiUrl: string;
   databaseUrl?: string;
-  /** Folder for the in-process development database. Empty means in memory. */
+  /** Folder for the in-process development database. */
   devDbDir?: string;
   authSecret: string;
   google?: { clientId: string; clientSecret: string };
+  geminiApiKey?: string;
   canvas?: { instanceUrl: string; clientId: string; clientSecret: string };
   integrationEncryptionKey?: string;
   integrationEncryptionKeyId: string;
@@ -43,14 +47,17 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       throw new Error("Integration encryption keys must have a nonempty ID and 64 hexadecimal characters");
     }
   }
+  const devDbRoot = env.LOCALAPPDATA ?? env.XDG_DATA_HOME ??
+    (env.HOME ? join(env.HOME, ".local", "share") : tmpdir());
   return {
     port,
     publicUrl: env.PUBLIC_URL ?? "http://localhost:5173",
     apiUrl: env.PUBLIC_API_URL ?? `http://localhost:${port}`,
     databaseUrl: env.DATABASE_URL || undefined,
-    devDbDir: env.DEV_DB_DIR ?? ".pglite",
+    devDbDir: env.DEV_DB_DIR ?? join(devDbRoot, "Phrenia", "dev-db"),
     authSecret,
     google: googleId && googleSecret ? { clientId: googleId, clientSecret: googleSecret } : undefined,
+    geminiApiKey: env.GEMINI_API_KEY,
     canvas: canvasInstanceUrl && canvasClientId && canvasClientSecret
       ? { instanceUrl: canvasInstanceUrl, clientId: canvasClientId, clientSecret: canvasClientSecret }
       : undefined,
