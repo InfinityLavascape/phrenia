@@ -5,6 +5,9 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { mkdtemp, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDb, schema, type DbHandle } from "./index";
@@ -32,6 +35,7 @@ describe("database", () => {
     await migrate(db, { migrationsFolder: folder });
     await expect(migrate(db, { migrationsFolder: folder })).resolves.not.toThrow();
     await client.close();
+<<<<<<< Updated upstream
   }, 90_000);
   it("repairs a missing execution-events table before applying later migrations", async () => {
     const folder = await mkdtemp(join(tmpdir(), "phrenia-migration-repair-"));
@@ -80,6 +84,21 @@ describe("database", () => {
       await rm(parent, { recursive: true, force: true });
     }
   }, 90_000);
+=======
+  });
+  it("creates missing parent directories for a persistent database", async () => {
+    const root = await mkdtemp(join(tmpdir(), "phrenia-db-parent-"));
+    let persistent: DbHandle | undefined;
+    try {
+      const dbDir = join(root, "user-data", "data", "db");
+      persistent = await createDb({ devDbDir: dbDir });
+      expect((await stat(dirname(dbDir))).isDirectory()).toBe(true);
+    } finally {
+      await persistent?.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+>>>>>>> Stashed changes
   it("enforces foreign keys like real Postgres", async () => {
     await expect(h.db.insert(schema.projects).values({ id: "p", workspaceId: "missing", name: "x", createdBy: "nobody" })).rejects.toThrow();
   });
