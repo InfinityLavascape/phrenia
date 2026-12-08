@@ -1,0 +1,22 @@
+{
+  "name": "@phrenia/desktop",
+  "productName": "Phrenia",
+  "version": "0.1.3",
+  "private": true,
+  "description": "Phrenia desktop app: an Electron window with the API and database bundled inside",
+  "author": "Phrenia",
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "stage": "node scripts/stage.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "start": "electron .",
+    "dev": "node scripts/stage.mjs && electron .",
+    "dist": "node scripts/stage.mjs && electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.3.3",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.28.2"
+  }
+}

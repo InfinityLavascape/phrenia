@@ -8,23 +8,15 @@
     "node": ">=22"
   },
   "scripts": {
-<<<<<<< Updated upstream
-    "dev": "corepack pnpm -r --parallel --filter @phrenia/api --filter @phrenia/web dev",
-    "build": "corepack pnpm -r build",
-    "test": "corepack pnpm -r --workspace-concurrency=1 test --maxWorkers=1",
-    "typecheck": "corepack pnpm -r typecheck",
-    "scenario": "corepack pnpm --filter @phrenia/planning-engine scenario"
-=======
     "dev": "pnpm -r --parallel --filter @phrenia/api --filter @phrenia/web dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "scenario": "pnpm --filter @phrenia/planning-engine scenario",
-    "desktop:stage": "corepack pnpm --filter @phrenia/desktop run stage",
-    "desktop:smoke": "corepack pnpm --filter @phrenia/desktop run smoke",
-    "desktop": "corepack pnpm --filter @phrenia/desktop run dev",
-    "desktop:dist": "corepack pnpm --filter @phrenia/desktop run dist"
->>>>>>> Stashed changes
+    "desktop:stage": "corepack pnpm --filter @phrenia/desktop stage",
+    "desktop:smoke": "corepack pnpm --filter @phrenia/desktop smoke",
+    "desktop": "corepack pnpm --filter @phrenia/desktop dev",
+    "desktop:dist": "corepack pnpm --filter @phrenia/desktop dist"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
