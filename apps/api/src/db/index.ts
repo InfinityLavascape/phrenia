@@ -28,14 +28,7 @@ export async function createDb(opts: { databaseUrl?: string; devDbDir?: string }
     await migratePg(db, { migrationsFolder });
     return { db, close: () => pool.end() };
   }
-<<<<<<< Updated upstream
-  if (opts.devDbDir) {
-    await mkdir(dirname(opts.devDbDir), { recursive: true });
-    await clearStaleLock(opts.devDbDir);
-  }
-=======
   if (opts.devDbDir) await mkdir(dirname(opts.devDbDir), { recursive: true });
->>>>>>> Stashed changes
   const client = new PGlite(opts.devDbDir || undefined);
   const db = drizzlePglite(client, { schema });
   await migratePglite(db, { migrationsFolder });
